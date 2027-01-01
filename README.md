@@ -7,7 +7,7 @@ Files
 - index.html: homepage, with Howling Bear 3D as the featured card and Howling Bear below it
 - games/index.html: page about both games
 - howling-bear/index.html: the game itself (one self-contained file)
-- howling-bear-3d/index.html: the 3D game
+- howling-bear-3d/index.html: the 3D game (add ?river=12 to the address to open a given river)
 - howling-bear-3d/three-0.170.0.module.min.js: the 3D library it uses (three.js, MIT licence, unmodified)
 - howling-bear-3d/cover.jpg: its preview picture for cards and shared links
 - assets/style.css: site styling (DM Sans)

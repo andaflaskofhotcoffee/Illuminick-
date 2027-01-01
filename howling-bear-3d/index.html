@@ -32,9 +32,17 @@ button:focus-visible{outline:3px solid var(--ash);outline-offset:2px}
 #gauge i{display:block;height:14px;border-radius:3px 3px 12px 12px;background:var(--chip);border:2px solid var(--ink);overflow:hidden}#gauge b{display:block;height:100%;width:0;background:#63b4cf}
 #say{margin:12px auto 0;max-width:400px;text-align:center;background:#0f1b21e0;border-radius:12px;padding:10px 14px;font-weight:600;opacity:0;transition:opacity .2s}#say.on{opacity:1}#say.bad{background:#8d1c22ee}
 #tag{position:absolute;left:0;right:0;bottom:104px;text-align:center;font:400 30px/1 "Caveat Brush",cursive;text-shadow:0 2px 0 #0f1b21,0 0 12px #000a;opacity:0;transition:opacity .2s}#tag.on{opacity:1}
+#score{margin-left:auto;text-align:right;font:400 34px/1 "Caveat Brush",cursive;white-space:nowrap}#mul{display:inline-block;margin-left:8px;font:700 17px/1 Barlow,sans-serif;background:var(--chip);border-radius:8px;padding:6px 8px;vertical-align:5px}#mul.hot{background:var(--ash);color:#17181a;text-shadow:none}
+#task{margin:12px auto 0;width:fit-content;max-width:400px;text-align:center;text-wrap:balance;background:var(--ash);color:#17181a;border-radius:12px;padding:9px 14px;font-weight:700;line-height:1.25}#task+#say{margin-top:8px}
+#pop{position:absolute;left:0;right:0;top:31%;text-align:center;font:400 30px/1.05 "Caveat Brush",cursive;text-shadow:0 2px 0 #0f1b21,0 0 14px #000c;opacity:0}#pop b{display:block;font-size:56px;font-weight:400;color:#ffd27d}#pop.on{animation:pop 1.5s ease-out}#pop.bad b{color:#ff9c8c;font-size:38px}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}22%{transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+@media(prefers-reduced-motion:reduce){@keyframes pop{0%,80%{opacity:1}100%{opacity:0}}}
+.mis{list-style:none;margin:0;padding:0;font-weight:600;font-size:16px}.mis li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #ffffff26}.mis li b{flex:none;color:var(--ash);white-space:nowrap}.mis .ok b{color:#8fdc9f}
+#hm3{background:#0d191fd0;border-radius:10px;padding:4px 12px}#hm3 li:last-child{border:0}#load{text-shadow:0 1px 4px #000}
+#big{font:400 76px/1 "Caveat Brush",cursive;color:#ffd27d;margin-top:-6px}#note{font-weight:600}
 #scout{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);min-height:60px;padding:0 24px;white-space:nowrap;border-radius:30px;background:var(--chip);border:2px solid #f3efe266}#scout.on{background:var(--ash);color:#17181a}
 .ov{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:26px max(20px,calc(50vw - 220px)) 24px}
-#home{justify-content:space-between;gap:20px;background:linear-gradient(#0d191fe8,#0d191f88 30%,#0d191f11 46%,#0d191ff2 78%)}
+#home{justify-content:space-between;gap:20px;background:linear-gradient(#0d191fe8,#0d191f88 30%,#0d191f11 42%,#0d191ff2 62%)}
 #home h1{font-size:clamp(54px,16vw,80px);line-height:.88}#home p{max-width:25em;margin-top:10px}
 .col{display:grid;gap:10px}.row{display:flex;gap:10px}.row>*{flex:1}
 .seg{display:flex}.seg button{flex:1;border-radius:0;padding:0 6px;background:#0c171c}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}.seg [aria-pressed=true]{background:var(--ash);color:#17181a}
@@ -46,16 +54,16 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 #ask{position:fixed;left:0;right:0;bottom:0;padding:16px max(16px,calc(50vw - 220px)) 20px;background:#12212af2;border-radius:18px 18px 0 0}
 #ask h2{font-size:32px;margin-bottom:10px}#opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}#opts button.yes{background:#2f7d4a}#opts button.no{background:#8d1c22}#opts button:nth-child(5){background:#0c171c}
 #look{background:#0c171c;border:2px solid #f3efe266}
-@media(max-height:480px){#scout{left:auto;right:14px;bottom:auto;top:12px;transform:none;min-height:48px}#tag{bottom:24px}#ask{left:auto;right:0;width:min(46vw,360px);padding:14px;border-radius:18px 0 0 0}#home{background:#0d191fc0}}
+@media(max-height:480px){#scout{left:auto;right:14px;bottom:auto;top:66px;transform:none;min-height:48px}#tag{bottom:24px}#ask{left:auto;right:0;width:min(46vw,360px);padding:14px;border-radius:18px 0 0 0}#home{background:#0d191fc0}}
 </style></head><body>
 <canvas id="c" aria-label="River seen from behind your canoe"></canvas>
-<div id="hud" hidden><div id="top"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="currentColor"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg></button><div id="gauge"><span id="gl">Water in the boat</span><i><b id="fill"></b></i></div></div><div id="say" role="status"></div><div id="tag"></div><button id="scout">Stand up and scout</button></div>
-<section id="home" class="ov"><div><h1>Howling Bear 3D</h1><p>One short rapid in the autumn woods. Read the water and pick your line.</p></div>
-<div class="col"><p id="load" role="status">Filling the river…</p><button class="go" id="play" disabled>Paddle it</button><button id="test" disabled>Name the water</button><p style="margin:0;font-size:15px">Name the water stops before each feature and asks what it is. Every river has the same five, in a different order.</p><div class="row"><button id="rand">New river</button><button id="how">How to paddle</button></div></div></section>
-<section id="learn" class="ov solid" hidden><h2>Paddle strokes</h2><dl id="st"></dl><h2>Getting into an eddy</h2><dl><dt>Speed</dt><dd>Two strong strokes, so you punch through the line.</dd><dt>Angle</dt><dd>Point across the current, 45 to 90 degrees to the line.</dd><dt>High</dt><dd>Cross just below the rock.</dd><dt>Hook</dt><dd>As the bow goes in, slide the thumb on the rock's side up and hold it.</dd></dl><button class="go" id="back" style="flex:none">Got it</button></section>
+<div id="hud" hidden><div id="top"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="currentColor"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg></button><div id="gauge"><span id="gl">Water in the boat</span><i><b id="fill"></b></i></div><div id="score"><span id="pts">0</span><span id="mul">×1</span></div></div><div id="task" hidden></div><div id="say" role="status"></div><div id="pop" role="status"></div><div id="tag"></div><button id="scout">Stand up and scout</button></div>
+<section id="home" class="ov"><div><h1>Howling Bear 3D</h1><p>Read the water, take on its challenges and chain them together for a bigger score.</p></div>
+<div class="col"><p id="load" role="status">Filling the river…</p><ul class="mis" id="hm3"></ul><button class="go" id="play" disabled>Paddle for points</button><button id="test" disabled>Name the water</button><p style="margin:0;font-size:15px">Name the water is a quiz on a shorter river. It asks what each feature is before you reach it.</p><div class="row"><button id="rand">New river</button><button id="how">How to paddle</button></div></div></section>
+<section id="learn" class="ov solid" hidden><h2>Paddle strokes</h2><dl id="st"></dl><h2>Scoring</h2><dl><dt>Challenges</dt><dd>The amber sign says what to try next and what it pays. Hidden rocks get no sign, so watch for the white V. Passing one close pays most.</dd><dt>Chain</dt><dd>Each challenge you do raises the multiplier, up to ×5. A hard knock or a swim puts it back to ×1. Missing a challenge doesn't.</dd><dt>Ducks</dt><dd>10 points each, times your chain.</dd><dt>Missions</dt><dd>Three for each river, 200 points each, added at the end.</dd></dl><h2>Getting into an eddy</h2><dl><dt>Speed</dt><dd>Two strong strokes, so you punch through the line.</dd><dt>Angle</dt><dd>Point across the current, 45 to 90 degrees to the line.</dd><dt>High</dt><dd>Cross just below the rock.</dd><dt>Hook</dt><dd>As the bow goes in, slide the thumb on the rock's side up and hold it.</dd></dl><button class="go" id="back" style="flex:none">Got it</button></section>
 <section id="ask" hidden><h2 id="q">What's coming up next?</h2><div id="opts"></div></section>
-<section id="hold" class="ov" hidden><div class="col"><h2>Paused</h2><button class="go" id="res">Carry on</button><span>Camera height</span><div class="seg" id="hgt"><button>Low</button><button>Middle</button><button>High</button></div><span>In a turn, the camera</span><div class="seg" id="trn"><button>Follows the boat</button><button>Looks downstream</button></div><button id="again">Start this river again</button><button id="quit">Back to the bank</button><p id="fps"></p></div></section>
-<section id="end" class="ov" hidden><h2 id="rank"></h2><table id="sum"></table><div class="col"><button class="go" id="nxt">New river</button><div class="row"><button id="re">Same river</button><button id="copy">Copy results</button></div><button id="hm">Back to the bank</button></div></section>
+<section id="hold" class="ov" hidden><div class="col"><h2>Paused</h2><button class="go" id="res">Carry on</button><span>Camera height</span><div class="seg" id="hgt"><button>Low</button><button>Middle</button><button>High</button></div><span>In a turn, the camera</span><div class="seg" id="trn"><button>Follows the boat</button><button>Looks downstream</button></div><span>Sound</span><div class="seg" id="snd"><button>Off</button><button>On</button></div><ul class="mis" id="pm3"></ul><button id="again">Start this river again</button><button id="quit">Back to the bank</button><p id="fps"></p></div></section>
+<section id="end" class="ov" hidden><h2 id="rank"></h2><div id="big"></div><p id="note"></p><ul class="mis" id="em3"></ul><table id="sum"></table><div class="col"><button class="go" id="nxt">New river</button><div class="row"><button id="re">Same river</button><button id="copy">Copy results</button></div><button id="hm">Back to the bank</button></div></section>
 <script type="module">
 /* © 2027 Nicholas Kennard. All rights reserved. This tool is the exclusive intellectual property of Nicholas Kennard. Unauthorised use, reproduction, or distribution of this tool, in whole or in part, is strictly prohibited without the express written consent of Nicholas Kennard. */
 const $=i=>document.getElementById(i),TAU=Math.PI*2,{abs,min,max,sin,cos,hypot,floor,sign,exp}=Math;
@@ -68,15 +76,15 @@ let T;try{T=await import('./three-0.170.0.module.min.js')}catch{{$('load').textC
 let R;
 const NAME={tongue:'Tongue',rock:'Hidden rock',eddy:'Eddy',stopper:'Stopper'};
 const LEVEL=1.06,WIDE=.92; // medium water, autumn river
-function makeRiver(no){
+function makeRiver(no,full){ // full: the long river with challenges. Otherwise the five-feature quiz river
   let s=no*7919+13;const rnd=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};for(let i=0;i<5;i++)rnd();
-  const p1=rnd()*6,p2=rnd()*6,r={no,rocks:[],holes:[],tongues:[],feats:[],tw:[],ts:[]};
+  const p1=rnd()*6,p2=rnd()*6,r={no,rocks:[],holes:[],tongues:[],feats:[],tw:[],ts:[],chal:[],ducks:[],key:no+(full?'':'q')};
   r.cx=y=>9*(sin(y/70+p1)-sin(p1))+1.6*sin(y/29+p2);
   r.sl=y=>9/70*cos(y/70+p1)+1.6/29*cos(y/29+p2);
   let y=0;const seg=(len,w,sp)=>{for(let i=0;i<len;i++){r.tw.push(w);r.ts.push(sp)}},at=(yy,u)=>r.cx(yy)+u;
   const rock=(yy,u,R,o={})=>r.rocks.push({x:at(yy,u),y:yy,r:R,sd:rnd()*99,...o}),feat=(k,front,end,o)=>r.feats.push({k,y0:front,y1:end,...o});
-  let g=rnd()<.5?-1:1;const order=['tongue','eddy','rock','stopper','eddy'];
-  do{for(let i=4;i>0;i--){const j=floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.join().includes('eddy,eddy'));
+  let g=rnd()<.5?-1:1;const order=full?['tongue','eddy','rock','stopper','eddy','tongue','eddy','rock','eddy','stopper']:['tongue','eddy','rock','stopper','eddy'];let gt=rnd()<.5?0:1,last;
+  do{for(let i=order.length-1;i>0;i--){const j=floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.join().includes('eddy,eddy'));
   seg(36,9,1.3);y=36;
   for(const k of order){const yy=y+3;
     if(k==='tongue'){seg(5,8.2,2.1);seg(14,7.6,2.35);seg(13,9,2.05);for(const q of[-1,1])rock(yy-.3,q*4.6,1);r.tongues.push({x:at(yy,0),y:yy,w:3.5,l:13});feat(k,yy-1,yy+13)}
@@ -84,7 +92,12 @@ function makeRiver(no){
       if(k==='eddy'){rock(yy,g*4.5,2.7);feat(k,yy-2.7,yy+15,{g,rk:r.rocks.at(-1)});g=-g}
       if(k==='rock'){rock(yy,(rnd()-.5)*3,1.1,{sub:1});feat(k,yy-1.1,yy+10)}
       if(k==='stopper'){const q=rnd()<.5?-1:1;r.holes.push({x:at(yy,q*3.9),y:yy,w:4.5,sd:1});feat(k,yy-2,yy+5)}}
-    y+=32}
+    y+=32;
+    if(full){const c=(k,Y,x,pts,o)=>r.chal.push({k,y:Y,x,pts,...o});last=k;
+      if(k==='eddy'){const o=r.rocks.at(-1);c('eddy',o.y+o.r+2.6,o.x,100,{rk:o,g:-g});for(const q of[-.7,.7])r.ducks.push({x:o.x+q,y:o.y+o.r+3.4+q})}
+      if(k==='tongue')c('tongue',yy+4,at(yy,0),60);if(k==='rock')c('rock',yy,r.rocks.at(-1).x,30,{rk:r.rocks.at(-1)});if(k==='stopper')c('stopper',yy,r.holes.at(-1).x,120,{h:r.holes.at(-1)});
+      // between features: a slalom gate or a line of ducks, turn about
+      seg(10,9,1.95);y+=10;const u=(rnd()<.5?-1:1)*(.8+rnd()*1.9);if(gt++%2)c('gate',y-9,at(y-9,u),50);else for(let i=0;i<4;i++){const Y=y-19+i*3.4;r.ducks.push({x:at(Y,u*sin(i*.9)*1.1),y:Y})}}}
   r.end=y+6;seg(60,9,1.25);r.len=y+60;
   const blur=a=>a.map((_,i)=>{let t=0;for(let j=-4;j<=4;j++)t+=a[clamp(i+j,0,a.length-1)];return t/9});r.tw=blur(r.tw);r.ts=blur(r.ts);
   const rd=(a,y)=>{y=clamp(y,0,a.length-1.01);const i=floor(y);return mix(a[i],a[i+1],y-i)};
@@ -131,7 +144,7 @@ const HULL=[-2.15,-1.1,0,1.1,2.15];
 const newBoat=(x,y)=>({x,y,vx:0,vy:1,t:Math.atan(R.sl(y)),w:0,fill:0,tip:0,roll:0,side:1,h:height(x,y),pi:0,ro:0,rough:0});
 const P={on:0,a:0,b:.75,ta:0,tb:.75,wait:0,auto:0,va:0,vb:0,dir:1,hold:0,set:0,reach:0,plant:0,still:0,dn:0,hand:1,name:''};
 let hgt=clamp(+(store.get('hgt')??1)||0,0,2),trn=clamp(+(store.get('trn')??0)||0,0,1);
-function start(no,y=5){if(!R||R.no!==no){R=makeRiver(no);if(T)build()}B=newBoat(R.cx(y),y);G={t:0,ed:new Set(),edT:0,cp:{x:B.x,y},swim:0,swims:0,hits:0,hitT:-9,shake:0,why:'',en:null,calls:[],asked:0,scouts:0,fr:0,ft:0};lift();scT=0;cam.a=B.t;cam.set=0}
+function start(no,y=5){const full=mode!=='test';if(R?.key!==no+(full?'':'q')){R=makeRiver(no,full);if(T)build()}B=newBoat(R.cx(y),y);G={t:0,ed:new Set(),edT:0,cp:{x:B.x,y},swim:0,swims:0,hits:0,hitT:-9,shake:0,why:'',en:null,calls:[],asked:0,scouts:0,fr:0,ft:0,sc:0,mult:1,top:1,duck:0,high:0,shave:0,punch:0,got:R.ducks.map(()=>0),ch:R.chal.map(c=>({c,done:0,hit:0,near:9,in:0,fx:0}))};if(T&&scene)props();lift();scT=0;cam.a=B.t;cam.set=0}
 function dip(side,auto,dir=1){P.wait=side!==B.side?.2:.04;B.side=side;P.on=1;P.auto=auto?.46:0;P.dir=dir;P.hold=P.set=P.reach=P.plant=P.still=P.dn=0;P.name='';if(auto&&dir>0)P.hand=side;P.a=P.ta=auto?.8*dir:.15;P.b=P.tb=side*.78;P.va=P.vb=0}
 function lift(){P.on=0;P.auto=0;P.plant=0;P.reach=0}
 let tagT=0;const tag=t=>{if(P.name!==t){P.name=t;$('tag').textContent=t;tagT=1.1}};
@@ -139,7 +152,7 @@ function thumb(dx,dy){if(!P.on||P.auto)return;const g=.024;
   if(!P.set){P.set=1;if(abs(dy)>abs(dx)*.8){if(dy>0){P.hand=B.side;const wide=dx*B.side>dy*.35;P.a=P.ta=wide?1.2:.95;if(wide){P.b=P.tb=B.side*.95;tag('Sweep')}}else{P.reach=1;P.a=P.ta=.45}}else{const inw=sign(dx)!==B.side;if(inw)tag('Draw');P.a=P.ta=.1;P.b=P.tb=B.side*(inw?1.6:.6)}}
   if(P.reach){P.still=0;P.dn=dy>0?P.dn+dy:0;if(P.dn>12){P.reach=P.plant=0;P.hand=B.side;P.a=P.ta=1.2}else{P.ta=clamp(P.ta-min(0,dy)*g,.4,1.35);P.tb=B.side*clamp((P.tb+dx*g)*B.side,.7,1.25);return}}
   P.ta=clamp(P.ta-dy*g,-1.35,1.25);P.tb=B.side*clamp((P.tb+dx*g)*B.side,.5,1.8)}
-function step(dt){G.t+=dt;
+function step(dt){G.t+=dt;const y0=B.y;
   const f=[sin(B.t),cos(B.t)],n=[cos(B.t),-sin(B.t)];
   flow(B.x,B.y);const wc=[F.x,F.y],e=F.e,ek=F.rock;
   flow(B.x+f[0]*1.9,B.y+f[1]*1.9);const wb=[F.x,F.y],eb=F.e,ekb=F.rock;flow(B.x-f[0]*1.9,B.y-f[1]*1.9);const ws=[F.x,F.y];
@@ -167,7 +180,7 @@ function step(dt){G.t+=dt;
   const shear=hypot(wb[0]-ws[0],wb[1]-ws[1]);if(shear>1.4&&across>.3){const into=lean&&lean===sign(B.w);tip+=(shear-1.4)*.34*across*(into?.12:lean?1.4:1);if(!into)why||='The eddy line tipped you. Lean into the turn with a bow draw as you cross it.'}
   B.touch=0;
   for(const q of HULL){const px=B.x+f[0]*q,py=B.y+f[1]*q,rad=abs(q)>2?.22:.42;
-    for(const k of bk.rocks){const dx=px-k.x,dy=py-k.y,d=hypot(dx,dy),m=k.r*(k.sub?.8:.94)+rad;if(d<m&&d>0)bump(dx/d,dy/d,m-d,q,f,n,k.sub?.45:1,k.sub?'You hit the hidden rock. The white V points at it.':'')}
+    for(const k of bk.rocks){const dx=px-k.x,dy=py-k.y,d=hypot(dx,dy),m=k.r*(k.sub?.8:.94)+rad;if(k.sub){const c=G.ch.find(c=>c.c.rk===k);if(c){c.near=min(c.near,d-m);if(d<m)c.hit=1}}if(d<m&&d>0)bump(dx/d,dy/d,m-d,q,f,n,k.sub?.45:1,k.sub?'You hit the hidden rock. The white V points at it.':'')}
     const c=R.cx(py),h=R.hw(py)-.1,off=px-c;if(abs(off)>h)bump(-sign(off),0,abs(off)-h,q,f,n,.4,'')}
   if(B.touch&&across>.6&&wy>.9&&hypot(B.vx,B.vy)<.8){tip+=.5;fill+=.12;why='Pinned side-on. Point the bow or stern past the rock before you reach it.'}
   if(brace){tip*=.35;fill*=.85}
@@ -179,18 +192,42 @@ function step(dt){G.t+=dt;
   if(eb>.3&&e<.3&&ekb&&G.en?.k!==ekb&&!G.ed.has(ekb)){const fl=hypot(wc[0],wc[1])||1;G.en={k:ekb,ang:Math.acos(clamp((f[0]*wc[0]+f[1]*wc[1])/fl,-1,1))*57.3,spd:-al,h:(B.y+f[1]*1.9-ekb.y)/ekb.el,dr:0}}
   const en=G.en;if(en){if(P.plant)en.dr=1;if(B.y>en.k.y+en.k.el+1.5){if(!G.ed.has(en.k)&&(en.dr||en.ang>30))say(en.h>.5?'Too low. Cross the line just below the rock.':en.ang<32?'Too shallow. Point further across the current.':en.spd<.5?'Too slow. Two strong strokes before the line.':!en.dr?'Nearly. Slide your thumb up and hold as the bow goes in.':'So close. Follow the draw with a forward stroke.',3);G.en=null}}
   if(e>.35&&hypot(B.vx,B.vy)<1.8){G.edT+=dt;if(B.fill>0)B.fill=max(0,B.fill-.2*dt);if(G.edT>.45&&!G.ed.has(ek)){G.ed.add(ek);G.cp={x:clamp(ek.x,R.cx(ek.y)-R.hw(ek.y)+1.5,R.cx(ek.y)+R.hw(ek.y)-1.5),y:ek.y+ek.r+3.2};say('Eddy caught.'+(B.fill>.05?' Wait here to bail out.':' To leave, stroke out across the line and draw on the downstream side.'),3.6);buzz(40)}}else G.edT=0;
+  if(mode!=='test')marks(y0,f);
   if(B.y>R.end)return finish();
   if(mode==='test'){const k=R.feats[G.asked];if(k){const d=k.y0-B.y,ok=cos(B.t-Math.atan(R.sl(B.y)))>.8&&abs(B.w)<.5;if((d<15&&ok)||d<7)ask(k)}}}
 const buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
 function bump(nx,ny,pen,q,f,n,hard,why){B.x+=nx*pen;B.y+=ny*pen;const vx=B.vx+B.w*q*n[0],vy=B.vy+B.w*q*n[1],vn=vx*nx+vy*ny;B.touch=1;
   if(vn<0){const lev=q*(nx*n[0]+ny*n[1]),j=-1.18*vn/(1+lev*lev*.45);B.vx+=nx*j;B.vy+=ny*j;B.w+=lev*.45*j;const p=-vn*hard;
-    if(p>.35&&G.t-G.hitT>.6){if(p>.7||why)G.hits++;if(why)say(why,2.6)}if(p>.35)G.hitT=G.t;
+    if(p>.35&&G.t-G.hitT>.6){if(p>.7||why){G.hits++;unchain()}if(why)say(why,2.6)}if(p>.35)G.hitT=G.t;
     if(p>.7){buzz(30);G.shake=min(1,p*.22);B.tip+=p*.05;B.fill=min(1,B.fill+p*.012);G.why=why||'Hard knocks tipped you. Look further ahead and move across early.';for(let i=0;i<5;i++)puff(B.x+f[0]*q,B.y+f[1]*q,.12)}}}
-function capsize(){buzz(200);G.swims++;G.swim=2.8;state='swim';pt=null;lift();say(G.why||'Over you go. Hold a thumb still to brace.',2.8,1);for(let i=0;i<26;i++)puff(B.x+Math.random()*3-1.5,B.y+Math.random()*3-1.5,.2)}
+function capsize(){buzz(200);unchain();G.swims++;G.swim=2.8;state='swim';pt=null;lift();say(G.why||'Over you go. Hold a thumb still to brace.',2.8,1);for(let i=0;i<26;i++)puff(B.x+Math.random()*3-1.5,B.y+Math.random()*3-1.5,.2)}
 function respawn(){if(G.cpY===G.cp.y)G.cpN++;else{G.cpY=G.cp.y;G.cpN=1}let port=0;
   if(G.cpN>=3){const k=R.feats.find(k=>k.y1>B.y-6);if(k){G.cp={x:R.cx(k.y1+4),y:k.y1+4};port=1}G.cpN=0}
   const c=G.cp;B=newBoat(c.x,c.y);B.vy=.3;cam.set=0;cam.a=B.t;state='run';G.why='';G.en=null;say(port?'Three swims, so you carried the boat round that one.':'Boat emptied. Off you go again.',port?3:1.8)}
 function say(t,s=2.5,bad){$('say').textContent=t;$('say').className='on'+(bad?' bad':'');msgT=s}
+
+/* ---------- Challenges, chain and missions ---------- */
+const nf=n=>n.toLocaleString('en-GB');
+const TASK={eddy:(c,p)=>`Get in the eddy on the ${c.g>0?'right':'left'} for ${p} points`,tongue:(c,p)=>`Ride the tongue for ${p} points`,gate:(c,p)=>`Through the gate for ${p} points`,stopper:(c,p)=>`Punch the stopper for ${p} points, or go round for ${p/4}`};
+function pop(t,b,bad){const e=$('pop'),i=document.createElement('b');i.textContent=b;e.replaceChildren(i,t);e.className=bad?'bad':'';void e.offsetWidth;e.classList.add('on')}
+function win(q,p,t){q.done=1;q.fx=1;p*=G.mult;G.sc+=p;pop(t,'+'+nf(p));ping([0,4,7,12].slice(0,2+min(2,G.mult>>1)),G.mult);G.mult=min(5,G.mult+1);G.top=max(G.top,G.mult);buzz(25)}
+function unchain(){if(mode==='test'||G.mult<2)return;G.mult=1;pop('Back to ×1','Chain lost',1);ping([-5,-10],1)}
+function marks(y0,f){const over=Y=>y0<Y&&B.y>=Y,straight=cos(B.t-Math.atan(R.sl(B.y)));
+  for(const q of G.ch)if(!q.done&&q.c.y<B.y+20){const c=q.c;
+    if(c.k==='eddy'){if(G.ed.has(c.rk)){const hi=G.en?.k===c.rk&&G.en.h<.32;if(hi)G.high++;win(q,c.pts+(hi?50:0),hi?'Eddy, caught high':'Eddy caught')}else if(B.y>c.rk.y+c.rk.el+2)q.done=-1}
+    else if(c.k==='tongue'){if(over(c.y)){if(abs(B.x-c.x)<2&&straight>.8)win(q,c.pts,'Down the tongue');else q.done=-1}}
+    else if(c.k==='gate'){if(over(c.y)){if(abs(B.x-c.x)<1.7)win(q,c.pts,'Clean gate');else q.done=-1}}
+    else if(c.k==='stopper'){if(over(c.y+.3))q.in=abs(B.x-c.x)<c.h.w;if(over(c.y+4.5)){if(q.in)G.punch++;win(q,q.in?c.pts:c.pts/4,q.in?'Stopper punched':'Round the stopper')}}
+    else if(over(c.y+3.5)){if(q.hit)q.done=-1;else{const cl=q.near<1;if(cl)G.shave++;win(q,cl?90:c.pts,cl?'Close shave':'Hidden rock dodged')}}
+    if(!q.done&&B.y>c.y+14)q.done=-1}
+  R.ducks.forEach((d,i)=>{if(G.got[i]||abs(d.y-B.y)>4)return;const dx=d.x-B.x,dy=d.y-B.y,a=clamp(dx*f[0]+dy*f[1],-2,2);if(hypot(dx-f[0]*a,dy-f[1]*a)<.85){G.got[i]=1;G.duck++;G.sc+=10*G.mult;pop('Duck','+'+10*G.mult);ping([9,14],1);puff(d.x,d.y,.1);puff(d.x,d.y,.1)}})}
+const MIS=[['eddies',()=>'Catch all four eddies',()=>G.ed.size>=4],['gates',()=>'Clear every gate',()=>G.ch.every(q=>q.c.k!=='gate'||q.done>0)],['ducks',()=>'Collect '+Math.round(R.ducks.length*.6)+' ducks',()=>G.duck>=Math.round(R.ducks.length*.6)],['chain',()=>'Build a ×5 chain',()=>G.top>=5],['dry',()=>'Finish without a swim',()=>!G.swims&&state==='end'],['soft',()=>'Finish without hitting a rock',()=>!G.hits&&state==='end'],['punch',()=>'Punch both stoppers',()=>G.punch>=2],['shave',()=>'Pass a hidden rock close, without touching it',()=>G.shave>0],['high',()=>'Catch an eddy high, just below the rock',()=>G.high>0]];
+const missions=()=>{const m=MIS.map((x,i)=>[hash(R.no*3.7+i*19.3),x]).sort((a,b)=>a[0]-b[0]);return m.slice(0,3).map(x=>x[1])};
+const listMis=(id,end)=>$(id).replaceChildren(...missions().map(m=>{const ok=m[2](),l=document.createElement('li'),b=document.createElement('b');l.textContent=m[1]();b.textContent=ok?(end?'+200':'Done'):end?'Missed':'200';l.className=ok?'ok':'';l.append(b);return l}));
+const MEDAL=[[3500,'Gold'],[2000,'Silver'],[900,'Bronze']];
+/* short notes for points, made in the browser. Only starts once a river does */
+let ac=null,snd=clamp(+(store.get('snd')??1)||0,0,1);
+function ping(st,lv){if(!snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();st.forEach((n,i)=>{const t=ac.currentTime+i*.075,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=392*2**((n+(lv-1)*2)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)})}catch{}}
 
 /* ---------- Name the water ---------- */
 const TELL={tongue:'The dark V pointing downstream is the way through.',rock:'The white V points back at a rock under the surface. Go either side.',eddy:'Calm water behind the big rock. Cross in just below the rock.',stopper:'A dark line with white water behind it. Go round the end.'};
@@ -202,11 +239,16 @@ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||!askK)return;if(
   const g=G;setTimeout(()=>{if(G!==g||state!=='ask')return;$('ask').hidden=true;$('scout').hidden=false;state='run';say(TELL[k.k],3)},1300)};
 let scT=0;const scout=()=>{if(scT<=0)G.scouts++;scT=3.2};
 
-function finish(){state='end';const ok=G.calls.filter(c=>c.ok).length,fps=G.ft?Math.round(G.fr/G.ft):0,nE=G.ed.size,miss=G.calls.filter(c=>!c.ok).map(c=>NAME[c.k]+(c.v?' (said '+NAME[c.v].toLowerCase()+')':" (couldn't tell)"));
-  const rows=[...(mode==='test'?[['Named before you got there',ok+' of '+G.calls.length],...(miss.length?[['Missed',miss.join(', ')]]:[]),['Named with a scout',G.calls.filter(c=>c.ok&&c.sc).length]]:[['Scouts used',G.scouts]]),['Eddies caught',nE+' of 2'],['Rocks hit',G.hits],['Swims',G.swims],['Frames a second',fps]];
+function finish(){state='end';if(mode!=='test')return tally();const ok=G.calls.filter(c=>c.ok).length,fps=G.ft?Math.round(G.fr/G.ft):0,nE=G.ed.size,miss=G.calls.filter(c=>!c.ok).map(c=>NAME[c.k]+(c.v?' (said '+NAME[c.v].toLowerCase()+')':" (couldn't tell)"));
+  const rows=[...(mode==='test'?[['Named before you got there',ok+' of '+G.calls.length],...(miss.length?[['Missed',miss.join(', ')]]:[]),['Named with a scout',G.calls.filter(c=>c.ok&&c.sc).length]]:[['Scouts used',G.scouts]]),['Eddies caught',nE+' of '+R.feats.filter(k=>k.k==='eddy').length],['Rocks hit',G.hits],['Swims',G.swims],['Frames a second',fps]];
   $('rank').textContent=mode==='test'?(ok===G.calls.length?'You can read it':ok>2?'Nearly readable':'Hard to read'):nE===2?'Both eddies caught':nE?'One eddy caught':'Down in one piece';
   $('sum').replaceChildren(...rows.map(r=>{const t=document.createElement('tr');for(const q of r){const d=document.createElement('td');d.textContent=q;t.append(d)}return t}));
-  G.text='Howling Bear 3D, river '+R.no+', '+(mode==='test'?'name the water':'paddling')+'. '+rows.map(r=>r.join(': ')).join('. ')+'. Camera: '+['low','middle','high'][hgt]+', '+['follows the boat','looks downstream'][trn]+'.';$('copy').textContent='Copy results';show('end')}
+  G.text='Howling Bear 3D, river '+R.no+', '+(mode==='test'?'name the water':'paddling')+'. '+rows.map(r=>r.join(': ')).join('. ')+'. Camera: '+['low','middle','high'][hgt]+', '+['follows the boat','looks downstream'][trn]+'.';$('copy').textContent='Copy results';$('big').textContent=$('note').textContent='';$('em3').replaceChildren();show('end')}
+function tally(){const won=missions().filter(m=>m[2]()).length;G.sc+=won*200;const k='best-'+R.no,old=+store.get(k)||0,nb=G.sc>old;if(nb)store.set(k,G.sc);
+  const md=MEDAL.findIndex(m=>G.sc>=m[0]),n=(k,ok=q=>q.done>0)=>{const a=G.ch.filter(q=>q.c.k===k);return a.filter(ok).length+' of '+a.length},next=MEDAL[md<0?2:md-1];
+  $('rank').textContent=md<0?'Down in one piece':MEDAL[md][1]+' run';$('big').textContent=nf(G.sc);$('note').textContent=[nb?(old?'New best on river '+R.no+', up from '+nf(old)+'.':'Your first score on river '+R.no+'.'):'Your best on river '+R.no+' is '+nf(old)+'.',next?next[1]+' is '+nf(next[0])+'.':''].join(' ');
+  listMis('em3',1);$('sum').innerHTML=[['Eddies caught',n('eddy')],['Gates',n('gate')],['Ducks',G.duck+' of '+R.ducks.length],['Longest chain','×'+G.top],['Swims',G.swims]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  G.text='I scored '+nf(G.sc)+(md<0?'':' ('+MEDAL[md][1].toLowerCase()+')')+' on river '+R.no+' in Howling Bear 3D. Can you beat it?';G.url='https://illuminick.co.uk/howling-bear-3d/?river='+R.no;$('copy').textContent='Challenge a friend';if(md>=0)ping([0,4,7,12,16].slice(0,5-md),2);show('end')}
 
 /* ---------- 3D drawing ---------- */
 const cv=$('c'),cam={a:0,set:0,h:0,ap:0,off:0,sc:0};let rd3,scene,eye,sun,sky,water,wm,tex={},mat={},land=null,boat,pad,shade,flk,pf,air,W=1,H=1,now=0,tier=0,rows=0;
@@ -322,6 +364,23 @@ function build(){vecs();if(water){scene.remove(water);water.geometry.dispose()}i
   inst(new T.CylinderGeometry(.09,.2,1,6).translate(0,.5,0),mat.bark,tk,1);inst(pine(),mat.pine,pn,1);inst(crown(77,13,2,1.6,1.25),mat.leaf,bu);
   const gp=[],gu=[],gn=[],gi=[];for(let i=0;i<3;i++){const a=i*1.05,c=cos(a)*.75,z=sin(a)*.75,k=gp.length/3;gp.push(-c,0,-z,c,0,z,c*1.1,.75,z*1.1,-c*1.1,.75,-z*1.1);gu.push(0,0,1,0,1,1,0,1);for(let j=0;j<4;j++)gn.push(0,1,0);gi.push(k,k+1,k+2,k,k+2,k+3,k,k+2,k+1,k,k+3,k+2)}const gg=new T.BufferGeometry();attr(gg,'position',gp,3);attr(gg,'normal',gn,3);attr(gg,'uv',gu,2);gg.setIndex(gi);inst(gg,mat.grass,gr).forEach(k=>k.userData.grass=1);
   scene.add(land);flecks.length=0}
+/* Challenge markers: a ring and a sign over each eddy, slalom gates, and ducks */
+let pg=null,pm={};const labs={};
+function lab(t){return labs[t]??=cnv(256,128,g=>{g.fillStyle='#17181a';g.beginPath();g.moveTo(108,92);g.lineTo(128,126);g.lineTo(148,92);g.fill();g.beginPath();g.roundRect(14,8,228,88,24);g.fill();g.fillStyle='#e6b56b';g.beginPath();g.roundRect(20,14,216,76,19);g.fill();g.fillStyle='#17181a';g.textAlign='center';g.textBaseline='middle';g.font='72px "Caveat Brush",cursive';g.fillText(t,128,54)})}
+document.fonts?.load('72px "Caveat Brush"').then(()=>{for(const k in labs){labs[k].dispose();delete labs[k]}if(G)G.lm=0}).catch(()=>{});
+function props(){if(pg){scene.remove(pg);pg.traverse(o=>{if(o.userData.own)o.material.dispose()})}pg=new T.Group();scene.add(pg);
+  if(!pm.pole){const st=cnv(8,64,g=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#f4f1e6':'#1f8a4c';g.fillRect(0,i*12.8,8,13)}});
+    pm={pole:new T.CylinderGeometry(.06,.06,1.9,10),pmat:lam({map:st,emissive:0x222222}),wire:new T.CylinderGeometry(.018,.018,1,5).rotateZ(Math.PI/2),wmat:lam({color:0x2a2c2d}),ring:new T.RingGeometry(1.15,1.5,44).rotateX(-Math.PI/2),ball:new T.SphereGeometry(1,16,12),yel:gloss(0xffc81f,{emissive:0x3a2600}),org:gloss(0xe8641a),blk:gloss(0x17181a)}}
+  const sign=(q,x,y,h)=>{const s=new T.Sprite(new T.SpriteMaterial({fog:false,transparent:true,depthWrite:false}));s.userData.own=1;s.scale.set(2.3,1.15,1);s.position.set(x,h,-y);pg.add(s);q.sg=s;q.h=h};
+  for(const q of G.ch){const c=q.c;
+    if(c.k==='eddy'){const m=new T.Mesh(pm.ring,new T.MeshBasicMaterial({color:0xffc667,transparent:true,depthWrite:false}));m.userData.own=1;m.position.set(c.x,height(c.x,c.y)+.14,-c.y);pg.add(m);q.ring=m;sign(q,c.x,c.y,R.base(c.y)+2.7)}
+    if(c.k==='gate'){const b=R.base(c.y);for(const s of[-1,1]){const p=new T.Mesh(pm.pole,pm.pmat);p.position.set(c.x+s*1.75,b+1.2,-c.y);p.castShadow=true;pg.add(p)}const hw=R.hw(c.y)+3,w=new T.Mesh(pm.wire,pm.wmat);w.scale.x=hw*2;w.position.set(R.cx(c.y),b+2.15,-c.y);pg.add(w);sign(q,c.x,c.y,b+2.9)}}
+  G.dk=R.ducks.map(d=>{const g=new T.Group(),on=(m,x,y,z,a,b,c)=>{const k=new T.Mesh(pm.ball,m);k.position.set(x,y,z);k.scale.set(a,b,c);g.add(k)};on(pm.yel,0,.13,0,.24,.19,.32);on(pm.yel,0,.42,-.17,.16,.16,.16);on(pm.yel,0,.24,.28,.1,.09,.13);on(pm.org,0,.39,-.35,.08,.035,.1);for(const s of[-1,1])on(pm.blk,s*.085,.47,-.29,.024,.03,.024);g.rotation.y=hash(d.y)*TAU;pg.add(g);return g});G.lm=0}
+function propStep(dt){if(!pg)return;const nl=G.lm!==G.mult;G.lm=G.mult;
+  for(const q of G.ch){if(!q.sg)continue;if((nl&&!q.done)||!q.sg.material.map){q.sg.material.map=lab(String(q.c.pts*G.mult));q.sg.material.needsUpdate=true}const d=q.c.y-B.y;if(q.fx>0)q.fx-=dt*1.3;const on=q.done?q.fx>0:d>-6&&d<62;q.sg.visible=on&&!q.done;if(q.ring)q.ring.visible=on;if(!on)continue;
+    const a=q.done?max(0,q.fx):1,near=sm((d-2)/7);q.sg.position.y=q.h+sin(now*2.2)*.1+(1-a)*1.6;q.sg.material.opacity=q.done?a:min(near,sm((62-d)/10));
+    if(q.ring){if(q.done)q.ring.material.color.set(0x7ee08f);q.ring.scale.setScalar(q.done?1+(1-a)*1.1:1+sin(now*3)*.07);q.ring.material.opacity=a*.9}}
+  R.ducks.forEach((d,i)=>{const g=G.dk[i],e=d.y-B.y;g.visible=!G.got[i]&&e>-9&&e<50;if(g.visible){g.position.set(d.x,height(d.x,d.y)+sin(now*2.4+i)*.03,-d.y);g.rotation.z=sin(now*2+i)*.09;g.rotation.y+=dt*.25}})}
 /* The old mill: brick over stone, and a grey stone wing, as in Nick's photo */
 function buildMill(s,y0){const wall=(w,h,brick)=>cnv(1024,512,(g,W,H)=>{let sd=brick?3:8;const rn=(a=0,b=1)=>a+(b-a)*hash(++sd*1.71),sx=W/w,sy=H/h,st=brick?H*.5:0,pick=a=>a[floor(rn(0,a.length))];g.fillStyle='#6b675c';g.fillRect(0,0,W,H);
     for(let y=st;y<H;y+=9)for(let x=-20;x<W;){const l=rn(12,34);g.fillStyle=pick(brick?['#b7ad92','#a39a80','#8d8875','#c4b894','#77766c']:['#8f8f87','#a5a294','#74766f','#5f625e','#b2ac97']);g.fillRect(x,y+rn(0,1.5),l-1.5,7.6);x+=l}
@@ -376,7 +435,7 @@ function world(dt){
   pad.tip.lerp(va,w);pad.top.lerp(vb2,w);link(pad.shaft,pad.top,pad.tip);pad.blade.position.copy(pad.tip).addScaledVector(vc,.1);pad.blade.quaternion.copy(pad.shaft.quaternion);
   va.set(-s*.19,.78,.08);link(pad.arms[0],va,pad.top);va.set(s*.19,.78,.08);vb2.copy(pad.top).lerp(pad.tip,.5);link(pad.arms[1],va,vb2);pad.hands[0].position.copy(pad.top);pad.hands[1].position.copy(vb2);
   boat.body.rotation.x=-.1-(P.on?P.a*.16:0);boat.body.rotation.z=P.on?-P.b*.06:0;boat.head.rotation.x=-boat.body.rotation.x*.7;
-  sun.position.set(B.x-13,B.h+17,-B.y+1);sun.target.position.set(B.x,B.h,-B.y-9);airStep();cull();
+  sun.position.set(B.x-13,B.h+17,-B.y+1);sun.target.position.set(B.x,B.h,-B.y-9);airStep();cull();propStep(dt);
   flecksStep(dt,f);view(dt);
   const r0=clamp(floor((min(B.y,B.y)-26-Y0)/DY),0,rows-2),r1=clamp(floor((B.y+108-Y0)/DY),0,rows-1);water.geometry.setDrawRange(r0*(COL-1)*6,(r1-r0)*(COL-1)*6);
   rd3.render(scene,eye)}
@@ -404,6 +463,9 @@ function view(dt){const base=Math.atan(R.sl(B.y+6));
   const c=cos(cam.a),s=sin(cam.a),q=(G.shake=max(0,G.shake-dt*3))*.12,ey=B.y-c*back,ex=B.x-s*back,d=abs(ex-R.cx(ey))-R.hw(ey),gd=d>-1?bankH(ey,max(0,d),sign(ex-R.cx(ey)))+1.6:-99;
   eye.position.set(ex+(Math.random()-.5)*q,max(cam.h+up,gd)+(Math.random()-.5)*q,-ey);va.set(B.x+s*ah,cam.h,-(B.y+c*ah));eye.lookAt(va)}
 
+function hud(){const pl=mode!=='test';$('score').hidden=!pl;$('pts').textContent=nf(G.sc);$('mul').textContent='×'+G.mult;$('mul').className=G.mult>1?'hot':'';
+  const q=pl&&state==='run'&&G.ch.find(q=>!q.done&&TASK[q.c.k]&&q.c.y-B.y<30),t=q?TASK[q.c.k](q.c,q.c.pts*G.mult):'';$('task').hidden=!t;if($('task').textContent!==t)$('task').textContent=t}
+
 /* ---------- Loop ---------- */
 let avg=16,frames=0,last=0,acc=0,hudT=0;
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000||0,dt=min(.05,raw);last=t;if(state==='hold'||document.hidden)return;tick(dt);
@@ -413,7 +475,7 @@ function tick(dt,draw=1){
   else if(state==='swim'){G.swim-=dt;flow(B.x,B.y);B.x+=F.x*.5*dt;B.y+=F.y*.5*dt;if(G.swim<=0)respawn()}
   if(draw)world(dt);
   if(msgT>0&&(msgT-=dt)<=0)$('say').className='';if(tagT>0)tagT-=dt;$('tag').className=tagT>0?'on':'';
-  if((hudT-=dt)<0){hudT=.1;$('fill').style.width=B.fill*100+'%';$('gl').textContent=B.tip>.45?'Tipping. Brace!':B.fill>.6?'Nearly swamped':'Water in the boat'}}
+  if((hudT-=dt)<0){hudT=.1;$('fill').style.width=B.fill*100+'%';hud();$('gl').textContent=B.tip>.45?'Tipping. Brace!':B.fill>.6?'Nearly swamped':'Water in the boat'}}
 
 /* ---------- Controls: one thumb at a time, as in the 2D game ---------- */
 let pt=null;
@@ -428,18 +490,18 @@ const K={ArrowLeft:-1,a:-1,ArrowRight:1,d:1};let bk=0,fwd=0;
 addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='s')bk=1;if(e.key==='ArrowUp'||e.key==='w')fwd=1;if((e.key==='Escape'||e.key==='p')&&(state==='run'||state==='hold'))return state==='hold'?resume():hold();if(state!=='run')return;const s=K[e.key];if(s){e.preventDefault();if(fwd){if(!e.repeat){dip(s);P.set=P.reach=1;P.a=.5;P.ta=1.3}}else if(!P.auto)auto(s,bk?-1:1)}if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!P.on)dip(B.side)}if(e.key==='e')scout()});
 addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')fwd=0;if(K[e.key]&&P.reach)lift();if(e.key==='ArrowDown'||e.key==='s')bk=0;if(e.key===' '&&!P.auto)lift()});
 const show=k=>{for(const i of['home','learn','hold','end'])$(i).hidden=i!==k;$('hud').hidden=!!k;$('ask').hidden=true;$('scout').hidden=false};
-let was='run';const hold=()=>{if(state!=='run'&&state!=='swim')return;was=state;state='hold';pt=null;lift();$('fps').textContent=G.ft>1?'River '+R.no+', running at '+Math.round(G.fr/G.ft)+' frames a second.':'River '+R.no+'.';show('hold')},resume=()=>{state=was;show()};
-const go=(m,n)=>{mode=m;store.set('river',n);start(n);state='run';acc=0;show();document.activeElement?.blur();say(m==='test'?'River '+n+'. Paddle down. The river stops when there is something to name.':'River '+n+'. Tap a side for a quick stroke, or pull your thumb.',3.2)};
+let was='run';const hold=()=>{if(state!=='run'&&state!=='swim')return;was=state;state='hold';pt=null;lift();$('fps').textContent=G.ft>1?'River '+R.no+', running at '+Math.round(G.fr/G.ft)+' frames a second.':'River '+R.no+'.';$('pm3').hidden=mode==='test';listMis('pm3');show('hold')},resume=()=>{state=was;show()};
+const go=(m,n)=>{mode=m;store.set('river',n);start(n);state='run';acc=0;$('pop').className='';show();document.activeElement?.blur();say(m==='test'?'River '+n+'. Paddle down. The river stops when there is something to name.':'River '+n+'. Tap a side for a quick stroke, or pull your thumb.',3.2);if(snd)ping([],1)};
 const other=()=>{let n;do n=1+floor(Math.random()*999);while(n===no());return n},no=()=>clamp(parseInt(store.get('river'))||R?.no||1,1,999);
-const home=()=>{const r=no();R=R?.no===r?R:null;start(r);const k=R.feats[0];B=newBoat(R.cx(k.y0-9),k.y0-9);cam.a=B.t;state='home';show('home')};
+const home=()=>{const r=no();mode='play';start(r);const k=R.feats[0];B=newBoat(R.cx(k.y0-9),k.y0-9);cam.a=B.t;state='home';listMis('hm3');const b=+store.get('best-'+r);$('load').textContent='River '+r+(b?'. Your best is '+nf(b)+'.':'. Three missions:');show('home')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')hold()});
 const seg=(id,get,set)=>{const b=[...$(id).children],d=()=>b.forEach((x,i)=>x.setAttribute('aria-pressed',i===get()));b.forEach((x,i)=>x.onclick=()=>{set(i);store.set(id,i);d();world(.016)});d()};
 $('st').innerHTML=[['Forward','Pull your thumb down. The bow swings away from that side. A quick tap does a simple one.'],['J-stroke','Pull down, then flick outwards. Keeps you nearly straight.'],['Sweep','Pull down in a wide arc to turn further.'],['Bow draw','Slide up and hold. The bow hooks towards that side. Needs speed.'],['Draw','Drag in towards the boat to slide sideways.'],['Back','Flick up and let go. Slows you and turns you towards that side.'],['Brace','Hold still to steady the boat.'],['Scout','Stand up for three seconds to see further. In an eddy, it looks back downstream.']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 $('how').onclick=()=>show('learn');$('back').onclick=()=>show('home');$('scout').onclick=scout;$('pause').onclick=hold;$('res').onclick=resume;
 $('hm').onclick=$('quit').onclick=home;$('again').onclick=$('re').onclick=()=>go(mode,R.no);$('nxt').onclick=()=>go(mode,other());$('play').onclick=()=>go('play',no());$('test').onclick=()=>go('test',no());
-$('rand').onclick=()=>{store.set('river',other());R=null;home();$('load').textContent='River '+R.no};
-$('copy').onclick=()=>{const ok=()=>$('copy').textContent='Copied',bad=()=>$('copy').textContent='Copy refused';try{navigator.clipboard.writeText(G.text).then(ok,bad)}catch{bad()}};
-if(T)try{init();seg('hgt',()=>hgt,i=>hgt=i);seg('trn',()=>trn,i=>trn=i);store.get('river')||store.set('river',1);start(no());home();$('load').textContent='River '+R.no;$('play').disabled=$('test').disabled=false;requestAnimationFrame(frame);
+$('rand').onclick=()=>{store.set('river',other());home()};
+$('copy').onclick=()=>{if(G.url&&navigator.share)return void navigator.share({text:G.text,url:G.url}).catch(()=>{});const ok=()=>$('copy').textContent='Copied',bad=()=>$('copy').textContent='Copy refused';try{navigator.clipboard.writeText(G.text+(G.url?' '+G.url:'')).then(ok,bad)}catch{bad()}};
+if(T)try{init();seg('hgt',()=>hgt,i=>hgt=i);seg('trn',()=>trn,i=>trn=i);seg('snd',()=>snd,i=>snd=i);{const q=parseInt(new URLSearchParams(location.search).get('river'));if(q>0&&q<1000){store.set('river',q);history.replaceState(null,'',location.pathname+location.hash)}}store.get('river')||store.set('river',1);start(no());home();$('play').disabled=$('test').disabled=false;requestAnimationFrame(frame);
   if(location.hash==='#dev')window.hb={get info(){return{...rd3.info.render}},get R(){return R},get B(){return B},get G(){return G},get P(){return P},get state(){return state},set state(v){state=v},tick,step,dip,lift,auto,start,go,flow,height,cam,scout,F,set hgt(v){hgt=v},set trn(v){trn=v},tier:()=>tier}}
 catch(e){console.error(e);$('load').textContent='This phone could not start the 3D view.'}
 </script></body></html>
