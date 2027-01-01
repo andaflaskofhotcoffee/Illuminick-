@@ -47,6 +47,9 @@ button:focus-visible{outline:3px solid var(--ash);outline-offset:2px}
 #home h1{font-size:clamp(54px,16vw,80px);line-height:.88}#home p{max-width:25em;margin-top:10px}
 .col{display:grid;gap:10px}.row{display:flex;gap:10px}.row>*{flex:1}
 .seg{display:flex}.seg button{flex:1;border-radius:0;padding:0 6px;background:#0c171c}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}.seg [aria-pressed=true]{background:var(--ash);color:#17181a}
+#home .col{gap:8px}#home span{font-size:15px;font-weight:600;margin-bottom:-4px}#rv{align-items:center}#rv #load{margin:0;flex:1;font-weight:600;line-height:1.25}#rv button{flex:none;min-height:44px}#more{gap:8px}#more button{flex:auto;padding:0 8px;font-size:16px}#here:empty{display:none}
+@media(max-height:700px){#home{padding-top:16px;padding-bottom:14px;gap:10px}#home h1{font-size:min(12.5vw,48px)}#home>div>p{font-size:15px;line-height:1.3;margin-top:4px}#home .mis li{padding:3px 0;font-size:15px;line-height:1.25}#home .seg button{min-height:44px}#home .go{min-height:54px}}
+@media(max-height:480px){#home{flex-direction:row;gap:24px;padding:14px 20px}#home>div{flex:1}#home>.col{flex:1.7;margin:auto 0;grid-template-columns:1fr 1fr}#home span{display:none}#home .col>:not(.seg){grid-column:1/3}}
 .solid{background:var(--panel)}.solid h2{font-size:40px;margin-bottom:12px}#learn h2:not(:first-child){margin-top:26px}
 dl{margin:0 0 22px}dt{font-weight:700;color:var(--ash)}dd{margin:0 0 10px}
 #hold{justify-content:safe center;background:#12212ae8}#hold h2,#end h2{font-size:48px}#hold span{font-weight:600}#fps{font-size:15px}
@@ -59,11 +62,15 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 </style></head><body>
 <canvas id="c" aria-label="River seen from behind your canoe"></canvas>
 <div id="hud" hidden><div id="sl"></div><div id="sr"></div><div id="top"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="currentColor"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg></button><div id="gauge"><span id="gl">Water in the boat</span><i><b id="fill"></b></i></div><div id="score"><span id="pts">0</span><span id="mul">×1</span></div></div><div id="task" hidden></div><div id="say" role="status"></div><div id="pop" role="status"></div><div id="tag"></div><button id="scout">Stand up and scout</button></div>
-<section id="home" class="ov"><div><h1>Howling Bear 3D</h1><p>Read the water, take on its challenges and chain them together for a bigger score.</p></div>
-<div class="col"><p id="load" role="status">Filling the river…</p><ul class="mis" id="hm3"></ul><button class="go" id="play" disabled>Paddle for points</button><button id="test" disabled>Name the water</button><p style="margin:0;font-size:15px">Name the water is a quiz on a shorter river. It asks what each feature is before you reach it.</p><div class="row"><button id="rand">New river</button><button id="how">How to paddle</button></div></div></section>
-<section id="learn" class="ov solid" hidden><h2>Paddle strokes</h2><dl id="st"></dl><h2>Scoring</h2><dl><dt>Challenges</dt><dd>The amber sign says what to try next and what it pays. Hidden rocks get no sign, so watch for the white V. Passing one close pays most.</dd><dt>Chain</dt><dd>Each challenge you do raises the multiplier, up to ×5. A hard knock or a swim puts it back to ×1. Missing a challenge doesn't.</dd><dt>Ducks</dt><dd>10 points each, times your chain.</dd><dt>Missions</dt><dd>Three for each river, 200 points each, added at the end.</dd></dl><h2>Getting into an eddy</h2><dl><dt>Speed</dt><dd>Two strong strokes, so you punch through the line.</dd><dt>Angle</dt><dd>Point across the current, 45 to 90 degrees to the line.</dd><dt>High</dt><dd>Cross just below the rock.</dd><dt>Hook</dt><dd>As the bow goes in, slide the thumb on the rock's side up and hold it.</dd></dl><button class="go" id="back" style="flex:none">Got it</button></section>
+<section id="home" class="ov"><div><h1>Howling Bear 3D</h1><p>Read the water, take on its challenges and chain them together.</p></div>
+<div class="col"><div class="row" id="rv"><p id="load" role="status">Filling the river…</p><button id="rand">New river</button></div><ul class="mis" id="hm3"></ul>
+<span id="lvt">Water</span><div class="seg" id="lv" role="group" aria-labelledby="lvt"><button>Low</button><button>Medium</button><button>Flood</button></div>
+<span id="lnt">River length</span><div class="seg" id="ln" role="group" aria-labelledby="lnt"><button>Short</button><button>Classic</button><button>Long</button></div>
+<button class="go" id="play" disabled>Paddle for points</button><div class="row" id="more"><button id="test" disabled>Name the water</button><button id="how">How to play</button><button id="sbt">Settings</button></div></div></section>
+<section id="set" class="ov solid" hidden><div class="col"><h2>Settings</h2><div id="sets" class="col"><span>Camera height</span><div class="seg" id="hgt"><button>Low</button><button>Middle</button><button>High</button></div><span>In a turn, the camera</span><div class="seg" id="trn"><button>Follows the boat</button><button>Looks downstream</button></div><span>A quick tap</span><div class="seg" id="tap"><button>Paddles that side</button><button>Turns that way</button></div><span>Sound</span><div class="seg" id="snd"><button>Off</button><button>On</button></div></div><button class="go" id="sok">Done</button></div></section>
+<section id="learn" class="ov solid" hidden><h2>Paddle strokes</h2><dl id="st"></dl><h2>Choosing a river</h2><dl><dt>Water</dt><dd>Low is slower and kinder, and points count three quarters. Flood is faster and pushier, and points count one and a half times.</dd><dt>Length</dt><dd>A short river has 5 features, a classic has 10 and a long one has 16. Medals ask for more on a longer river.</dd><dt>Name the water</dt><dd>A quiz on a short river. It asks what each feature is before you reach it.</dd></dl><h2>Scoring</h2><dl><dt>Challenges</dt><dd>The amber sign says what to try next and what it pays. Hidden rocks get no sign, so watch for the white V. Passing one close pays most.</dd><dt>Chain</dt><dd>Each challenge you do raises the multiplier, up to ×5. A hard knock or a swim puts it back to ×1. Missing a challenge doesn't.</dd><dt>Ducks</dt><dd>10 points each (15 in flood), times your chain.</dd><dt>Missions</dt><dd>Three for each river, 200 points each in medium water, added at the end.</dd></dl><h2>Getting into an eddy</h2><dl><dt>Speed</dt><dd>Two strong strokes, so you punch through the line.</dd><dt>Angle</dt><dd>Point across the current, 45 to 90 degrees to the line.</dd><dt>High</dt><dd>Cross just below the rock.</dd><dt>Hook</dt><dd>As the bow goes in, slide the thumb on the rock's side up and hold it.</dd></dl><button class="go" id="back" style="flex:none">Got it</button></section>
 <section id="ask" hidden><h2 id="q">What's coming up next?</h2><div id="opts"></div></section>
-<section id="hold" class="ov" hidden><div class="col"><h2>Paused</h2><button class="go" id="res">Carry on</button><span>Camera height</span><div class="seg" id="hgt"><button>Low</button><button>Middle</button><button>High</button></div><span>In a turn, the camera</span><div class="seg" id="trn"><button>Follows the boat</button><button>Looks downstream</button></div><span>A quick tap</span><div class="seg" id="tap"><button>Paddles that side</button><button>Turns that way</button></div><span>Sound</span><div class="seg" id="snd"><button>Off</button><button>On</button></div><ul class="mis" id="pm3"></ul><button id="again">Start this river again</button><button id="quit">Back to the bank</button><p id="fps"></p></div></section>
+<section id="hold" class="ov" hidden><div class="col"><h2>Paused</h2><button class="go" id="res">Carry on</button><div id="here"></div><ul class="mis" id="pm3"></ul><button id="again">Start this river again</button><button id="quit">Back to the bank</button><p id="fps"></p></div></section>
 <section id="end" class="ov" hidden><h2 id="rank"></h2><div id="big"></div><p id="note"></p><ul class="mis" id="em3"></ul><table id="sum"></table><div class="col"><button class="go" id="nxt">New river</button><div class="row"><button id="re">Same river</button><button id="copy">Copy results</button></div><button id="hm">Back to the bank</button></div></section>
 <script type="module">
 /* © 2027 Nicholas Kennard. All rights reserved. This tool is the exclusive intellectual property of Nicholas Kennard. Unauthorised use, reproduction, or distribution of this tool, in whole or in part, is strictly prohibited without the express written consent of Nicholas Kennard. */
@@ -76,15 +83,20 @@ let T;try{T=await import('./three-0.170.0.module.min.js')}catch{{$('load').textC
 /* ---------- River. Metres: x right, y downstream, as in the 2D game ---------- */
 let R;
 const NAME={tongue:'Tongue',rock:'Hidden rock',eddy:'Eddy',stopper:'Stopper'};
-const LEVEL=1.06,WIDE=.92; // medium water, autumn river
+const WIDE=.92; // autumn river
+// water speeds and points as in the 2D game. m scales the medals to the number of features
+const LV=[{n:'Low',k:.85,p:.75},{n:'Medium',k:1.06,p:1},{n:'Flood',k:1.24,p:1.5}],LN=[{n:'Short',m:.5},{n:'Classic',m:1},{n:'Long',m:1.6}];
+let lv=clamp(+(store.get('lv')??1)||0,0,2),ln=clamp(+(store.get('ln')??1)||0,0,2);
+const worth=n=>Math.round(n*LV[R.lv].p/5)*5;
+const keyOf=(no,full)=>full?no+'-'+lv+'-'+ln:no+'-'+lv+'q',bestK=n=>'best-'+n+(lv===1&&ln===1?'':'-'+lv+'-'+ln),course=()=>LN[R.ln].n.toLowerCase()+', '+LV[R.lv].n.toLowerCase()+' water';
 function makeRiver(no,full){ // full: the long river with challenges. Otherwise the five-feature quiz river
   let s=no*7919+13;const rnd=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};for(let i=0;i<5;i++)rnd();
-  const p1=rnd()*6,p2=rnd()*6,r={no,rocks:[],holes:[],tongues:[],feats:[],tw:[],ts:[],chal:[],ducks:[],key:no+(full?'':'q')};
+  const p1=rnd()*6,p2=rnd()*6,r={no,rocks:[],holes:[],tongues:[],feats:[],tw:[],ts:[],chal:[],ducks:[],lv,ln,key:keyOf(no,full)};
   r.cx=y=>9*(sin(y/70+p1)-sin(p1))+1.6*sin(y/29+p2);
   r.sl=y=>9/70*cos(y/70+p1)+1.6/29*cos(y/29+p2);
   let y=0;const seg=(len,w,sp)=>{for(let i=0;i<len;i++){r.tw.push(w);r.ts.push(sp)}},at=(yy,u)=>r.cx(yy)+u;
   const rock=(yy,u,R,o={})=>r.rocks.push({x:at(yy,u),y:yy,r:R,sd:rnd()*99,...o}),feat=(k,front,end,o)=>r.feats.push({k,y0:front,y1:end,...o});
-  let g=rnd()<.5?-1:1;const order=full?['tongue','eddy','rock','stopper','eddy','tongue','eddy','rock','eddy','stopper']:['tongue','eddy','rock','stopper','eddy'];let gt=rnd()<.5?0:1,last;
+  let g=rnd()<.5?-1:1;const order=['tongue','eddy','rock','stopper','eddy'];if(full&&ln)order.push('tongue','eddy','rock','eddy','stopper');if(full&&ln>1)order.push('tongue','eddy','rock','stopper','eddy','rock');let gt=rnd()<.5?0:1,last;
   do{for(let i=order.length-1;i>0;i--){const j=floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.join().includes('eddy,eddy'));
   seg(36,9,1.3);y=36;
   for(const k of order){const yy=y+3;
@@ -94,7 +106,7 @@ function makeRiver(no,full){ // full: the long river with challenges. Otherwise 
       if(k==='rock'){rock(yy,(rnd()-.5)*3,1.1,{sub:1});feat(k,yy-1.1,yy+10)}
       if(k==='stopper'){const q=rnd()<.5?-1:1;r.holes.push({x:at(yy,q*3.9),y:yy,w:4.5,sd:1});feat(k,yy-2,yy+5)}}
     y+=32;
-    if(full){const c=(k,Y,x,pts,o)=>r.chal.push({k,y:Y,x,pts,...o});last=k;
+    if(full){const c=(k,Y,x,pts,o)=>r.chal.push({k,y:Y,x,pts:Math.round(pts*LV[lv].p/5)*5,...o});last=k;
       if(k==='eddy'){const o=r.rocks.at(-1);c('eddy',o.y+o.r+2.6,o.x,100,{rk:o,g:-g});for(const q of[-.7,.7])r.ducks.push({x:o.x+q,y:o.y+o.r+3.4+q})}
       if(k==='tongue')c('tongue',yy+4,at(yy,0),60);if(k==='rock')c('rock',yy,r.rocks.at(-1).x,30,{rk:r.rocks.at(-1)});if(k==='stopper')c('stopper',yy,r.holes.at(-1).x,120,{h:r.holes.at(-1)});
       // between features: a slalom gate or a line of ducks, turn about
@@ -102,7 +114,7 @@ function makeRiver(no,full){ // full: the long river with challenges. Otherwise 
   r.end=y+6;seg(60,9,1.25);r.len=y+60;
   const blur=a=>a.map((_,i)=>{let t=0;for(let j=-4;j<=4;j++)t+=a[clamp(i+j,0,a.length-1)];return t/9});r.tw=blur(r.tw);r.ts=blur(r.ts);
   const rd=(a,y)=>{y=clamp(y,0,a.length-1.01);const i=floor(y);return mix(a[i],a[i+1],y-i)};
-  r.hw=y=>rd(r.tw,y)*WIDE;r.sp=y=>rd(r.ts,y)*LEVEL;
+  r.hw=y=>rd(r.tw,y)*WIDE;r.sp=y=>rd(r.ts,y)*LV[r.lv].k;
   // the riverbed falls a little faster where the water runs faster
   const bs=[0];for(let i=1;i<r.ts.length;i++)bs.push(bs[i-1]-max(0,r.ts[i]-1.2)*.016);r.base=y=>rd(bs,y);
   const B=r.B=[];const put=(y0,y1,k,o)=>{for(let i=max(0,floor(y0/10));i<=floor(y1/10);i++)(B[i]??={rocks:[],holes:[],tongues:[]})[k].push(o)};
@@ -145,7 +157,7 @@ const HULL=[-2.15,-1.1,0,1.1,2.15];
 const newBoat=(x,y)=>({x,y,vx:0,vy:1,t:Math.atan(R.sl(y)),w:0,fill:0,tip:0,roll:0,side:1,h:height(x,y),pi:0,ro:0,rough:0});
 const P={on:0,a:0,b:.75,ta:0,tb:.75,wait:0,auto:0,va:0,vb:0,dir:1,hold:0,set:0,reach:0,plant:0,still:0,dn:0,hand:1,name:'',sw:0,rs:0,rud:0,rx:0,rt:0,fin:0,kr:0,rep:0,at:-9};
 let hgt=clamp(+(store.get('hgt')??1)||0,0,2),trn=clamp(+(store.get('trn')??0)||0,0,1);
-function start(no,y=5){const full=mode!=='test';if(R?.key!==no+(full?'':'q')){R=makeRiver(no,full);if(T)build()}B=newBoat(R.cx(y),y);G={t:0,ed:new Set(),edT:0,cp:{x:B.x,y},swim:0,swims:0,hits:0,hitT:-9,shake:0,why:'',en:null,calls:[],asked:0,scouts:0,fr:0,ft:0,sc:0,mult:1,top:1,duck:0,high:0,shave:0,punch:0,got:R.ducks.map(()=>0),ch:R.chal.map(c=>({c,done:0,hit:0,near:9,in:0,fx:0}))};if(T&&scene)props();lift();scT=0;cam.a=B.t;cam.set=0}
+function start(no,y=5){const full=mode!=='test';if(R?.key!==keyOf(no,full)){R=makeRiver(no,full);if(T)build()}B=newBoat(R.cx(y),y);G={t:0,ed:new Set(),edT:0,cp:{x:B.x,y},swim:0,swims:0,hits:0,hitT:-9,shake:0,why:'',en:null,calls:[],asked:0,scouts:0,fr:0,ft:0,sc:0,mult:1,top:1,duck:0,high:0,shave:0,punch:0,got:R.ducks.map(()=>0),ch:R.chal.map(c=>({c,done:0,hit:0,near:9,in:0,fx:0}))};if(T&&scene)props();lift();scT=0;cam.a=B.t;cam.set=0}
 function dip(side,auto,dir=1){P.rep=side===B.side&&dir>0&&G.t-P.at<1.5?P.rep+1:0;P.at=G.t;P.wait=side!==B.side?.08:.03;P.sw=P.rs=P.rud=P.rx=P.rt=P.fin=P.kr=0;B.side=side;P.on=1;P.auto=auto?.46:0;P.dir=dir;P.hold=P.set=P.reach=P.plant=P.still=P.dn=0;P.name='';if(auto&&dir>0)P.hand=side;P.a=P.ta=auto?.8*dir:.15;P.b=P.tb=side*.78;P.va=P.vb=0}
 // a lifted thumb lets the blade finish its stroke, so a quick swipe counts in full
 function release(quick){if(!P.on||P.auto)return;if(P.reach||!P.set)return lift();if(quick&&!P.rs&&P.ta<.35)P.ta=min(P.ta,-1);if(quick&&P.rs)P.ta=max(P.ta,1.05);if(abs(P.ta-P.a)+abs(P.tb-P.b)>.12||abs(P.rud)>.2)P.fin=.55;else lift()}
@@ -221,23 +233,24 @@ function say(t,s=2.5,bad){$('say').textContent=t;$('say').className='on'+(bad?' 
 
 /* ---------- Challenges, chain and missions ---------- */
 const nf=n=>n.toLocaleString('en-GB');
-const TASK={eddy:(c,p)=>`Get in the eddy on the ${c.g>0?'right':'left'} for ${p} points`,tongue:(c,p)=>`Ride the tongue for ${p} points`,gate:(c,p)=>`Through the gate for ${p} points`,stopper:(c,p)=>`Punch the stopper for ${p} points, or go round for ${p/4}`};
+const TASK={eddy:(c,p)=>`Get in the eddy on the ${c.g>0?'right':'left'} for ${p} points`,tongue:(c,p)=>`Ride the tongue for ${p} points`,gate:(c,p)=>`Through the gate for ${p} points`,stopper:(c,p)=>`Punch the stopper for ${p} points, or go round for ${worth(30)*G.mult}`};
 function pop(t,b,bad){const e=$('pop'),i=document.createElement('b');i.textContent=b;e.replaceChildren(i,t);e.className=bad?'bad':'';void e.offsetWidth;e.classList.add('on')}
 function win(q,p,t){q.done=1;q.fx=1;p*=G.mult;G.sc+=p;pop(t,'+'+nf(p));ping([0,4,7,12].slice(0,2+min(2,G.mult>>1)),G.mult);G.mult=min(5,G.mult+1);G.top=max(G.top,G.mult);buzz(25)}
 function unchain(){if(mode==='test'||G.mult<2)return;G.mult=1;pop('Back to ×1','Chain lost',1);ping([-5,-10],1)}
 function marks(y0,f){const over=Y=>y0<Y&&B.y>=Y,straight=cos(B.t-Math.atan(R.sl(B.y)));
   for(const q of G.ch)if(!q.done&&q.c.y<B.y+20){const c=q.c;
-    if(c.k==='eddy'){if(G.ed.has(c.rk)){const hi=G.en?.k===c.rk&&G.en.h<.32;if(hi)G.high++;win(q,c.pts+(hi?50:0),hi?'Eddy, caught high':'Eddy caught')}else if(B.y>c.rk.y+c.rk.el+2)q.done=-1}
+    if(c.k==='eddy'){if(G.ed.has(c.rk)){const hi=G.en?.k===c.rk&&G.en.h<.32;if(hi)G.high++;win(q,c.pts+(hi?worth(50):0),hi?'Eddy, caught high':'Eddy caught')}else if(B.y>c.rk.y+c.rk.el+2)q.done=-1}
     else if(c.k==='tongue'){if(over(c.y)){if(abs(B.x-c.x)<2&&straight>.8)win(q,c.pts,'Down the tongue');else q.done=-1}}
     else if(c.k==='gate'){if(over(c.y)){if(abs(B.x-c.x)<1.7)win(q,c.pts,'Clean gate');else q.done=-1}}
-    else if(c.k==='stopper'){if(over(c.y+.3))q.in=abs(B.x-c.x)<c.h.w;if(over(c.y+4.5)){if(q.in)G.punch++;win(q,q.in?c.pts:c.pts/4,q.in?'Stopper punched':'Round the stopper')}}
-    else if(over(c.y+3.5)){if(q.hit)q.done=-1;else{const cl=q.near<1;if(cl)G.shave++;win(q,cl?90:c.pts,cl?'Close shave':'Hidden rock dodged')}}
+    else if(c.k==='stopper'){if(over(c.y+.3))q.in=abs(B.x-c.x)<c.h.w;if(over(c.y+4.5)){if(q.in)G.punch++;win(q,q.in?c.pts:worth(30),q.in?'Stopper punched':'Round the stopper')}}
+    else if(over(c.y+3.5)){if(q.hit)q.done=-1;else{const cl=q.near<1;if(cl)G.shave++;win(q,cl?worth(90):c.pts,cl?'Close shave':'Hidden rock dodged')}}
     if(!q.done&&B.y>c.y+14)q.done=-1}
-  R.ducks.forEach((d,i)=>{if(G.got[i]||abs(d.y-B.y)>4)return;const dx=d.x-B.x,dy=d.y-B.y,a=clamp(dx*f[0]+dy*f[1],-2,2);if(hypot(dx-f[0]*a,dy-f[1]*a)<.85){G.got[i]=1;G.duck++;G.sc+=10*G.mult;pop('Duck','+'+10*G.mult);ping([9,14],1);puff(d.x,d.y,.1);puff(d.x,d.y,.1)}})}
-const MIS=[['eddies',()=>'Catch all four eddies',()=>G.ed.size>=4],['gates',()=>'Clear every gate',()=>G.ch.every(q=>q.c.k!=='gate'||q.done>0)],['ducks',()=>'Collect '+Math.round(R.ducks.length*.6)+' ducks',()=>G.duck>=Math.round(R.ducks.length*.6)],['chain',()=>'Build a ×5 chain',()=>G.top>=5],['dry',()=>'Finish without a swim',()=>!G.swims&&state==='end'],['soft',()=>'Finish without hitting a rock',()=>!G.hits&&state==='end'],['punch',()=>'Punch both stoppers',()=>G.punch>=2],['shave',()=>'Pass a hidden rock close, without touching it',()=>G.shave>0],['high',()=>'Catch an eddy high, just below the rock',()=>G.high>0]];
+  R.ducks.forEach((d,i)=>{if(G.got[i]||abs(d.y-B.y)>4)return;const dx=d.x-B.x,dy=d.y-B.y,a=clamp(dx*f[0]+dy*f[1],-2,2);if(hypot(dx-f[0]*a,dy-f[1]*a)<.85){G.got[i]=1;G.duck++;G.sc+=worth(10)*G.mult;pop('Duck','+'+worth(10)*G.mult);ping([9,14],1);puff(d.x,d.y,.1);puff(d.x,d.y,.1)}})}
+const ALL={2:'both',3:'all three',4:'all four',6:'all six'},cnt=k=>R.feats.filter(f=>f.k===k).length;
+const MIS=[['eddies',()=>'Catch '+ALL[cnt('eddy')]+' eddies',()=>G.ed.size>=cnt('eddy')],['gates',()=>'Clear every gate',()=>G.ch.every(q=>q.c.k!=='gate'||q.done>0)],['ducks',()=>'Collect '+Math.round(R.ducks.length*.6)+' ducks',()=>G.duck>=Math.round(R.ducks.length*.6)],['chain',()=>'Build a ×5 chain',()=>G.top>=5],['dry',()=>'Finish without a swim',()=>!G.swims&&state==='end'],['soft',()=>'Finish without hitting a rock',()=>!G.hits&&state==='end'],['punch',()=>cnt('stopper')===1?'Punch the stopper':'Punch '+ALL[cnt('stopper')]+' stoppers',()=>G.punch>=cnt('stopper')],['shave',()=>'Pass a hidden rock close, without touching it',()=>G.shave>0],['high',()=>'Catch an eddy high, just below the rock',()=>G.high>0]];
 const missions=()=>{const m=MIS.map((x,i)=>[hash(R.no*3.7+i*19.3),x]).sort((a,b)=>a[0]-b[0]);return m.slice(0,3).map(x=>x[1])};
-const listMis=(id,end)=>$(id).replaceChildren(...missions().map(m=>{const ok=m[2](),l=document.createElement('li'),b=document.createElement('b');l.textContent=m[1]();b.textContent=ok?(end?'+200':'Done'):end?'Missed':'200';l.className=ok?'ok':'';l.append(b);return l}));
-const MEDAL=[[3500,'Gold'],[2000,'Silver'],[900,'Bronze']];
+const listMis=(id,end)=>$(id).replaceChildren(...missions().map(m=>{const ok=m[2](),l=document.createElement('li'),b=document.createElement('b');l.textContent=m[1]();b.textContent=ok?(end?'+'+worth(200):'Done'):end?'Missed':worth(200);l.className=ok?'ok':'';l.append(b);return l}));
+const medals=()=>[[3500,'Gold'],[2000,'Silver'],[900,'Bronze']].map(m=>[Math.round(m[0]*LN[R.ln].m/50)*50,m[1]]);
 /* short notes for points, made in the browser. Only starts once a river does */
 let ac=null,snd=clamp(+(store.get('snd')??1)||0,0,1);
 function ping(st,lv){if(!snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();st.forEach((n,i)=>{const t=ac.currentTime+i*.075,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=392*2**((n+(lv-1)*2)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)})}catch{}}
@@ -257,11 +270,11 @@ function finish(){state='end';if(mode!=='test')return tally();const ok=G.calls.f
   $('rank').textContent=mode==='test'?(ok===G.calls.length?'You can read it':ok>2?'Nearly readable':'Hard to read'):nE===2?'Both eddies caught':nE?'One eddy caught':'Down in one piece';
   $('sum').replaceChildren(...rows.map(r=>{const t=document.createElement('tr');for(const q of r){const d=document.createElement('td');d.textContent=q;t.append(d)}return t}));
   G.text='Howling Bear 3D, river '+R.no+', '+(mode==='test'?'name the water':'paddling')+'. '+rows.map(r=>r.join(': ')).join('. ')+'. Camera: '+['low','middle','high'][hgt]+', '+['follows the boat','looks downstream'][trn]+'.';$('copy').textContent='Copy results';$('big').textContent=$('note').textContent='';$('em3').replaceChildren();show('end')}
-function tally(){const won=missions().filter(m=>m[2]()).length;G.sc+=won*200;const k='best-'+R.no,old=+store.get(k)||0,nb=G.sc>old;if(nb)store.set(k,G.sc);
+function tally(){const MEDAL=medals();const won=missions().filter(m=>m[2]()).length;G.sc+=won*worth(200);const k=bestK(R.no),old=+store.get(k)||0,nb=G.sc>old;if(nb)store.set(k,G.sc);
   const md=MEDAL.findIndex(m=>G.sc>=m[0]),n=(k,ok=q=>q.done>0)=>{const a=G.ch.filter(q=>q.c.k===k);return a.filter(ok).length+' of '+a.length},next=MEDAL[md<0?2:md-1];
   $('rank').textContent=md<0?'Down in one piece':MEDAL[md][1]+' run';$('big').textContent=nf(G.sc);$('note').textContent=[nb?(old?'New best on river '+R.no+', up from '+nf(old)+'.':'Your first score on river '+R.no+'.'):'Your best on river '+R.no+' is '+nf(old)+'.',next?next[1]+' is '+nf(next[0])+'.':''].join(' ');
   listMis('em3',1);$('sum').innerHTML=[['Eddies caught',n('eddy')],['Gates',n('gate')],['Ducks',G.duck+' of '+R.ducks.length],['Longest chain','×'+G.top],['Swims',G.swims]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-  G.text='I scored '+nf(G.sc)+(md<0?'':' ('+MEDAL[md][1].toLowerCase()+')')+' on river '+R.no+' in Howling Bear 3D. Can you beat it?';G.url='https://illuminick.co.uk/howling-bear-3d/?river='+R.no;$('copy').textContent='Challenge a friend';if(md>=0)ping([0,4,7,12,16].slice(0,5-md),2);show('end')}
+  G.text='I scored '+nf(G.sc)+(md<0?'':' ('+MEDAL[md][1].toLowerCase()+')')+' on river '+R.no+' in Howling Bear 3D ('+course()+'). Can you beat it?';G.url='https://illuminick.co.uk/howling-bear-3d/?river='+R.no+'&water='+LV[R.lv].n.toLowerCase()+'&length='+LN[R.ln].n.toLowerCase();$('copy').textContent='Challenge a friend';if(md>=0)ping([0,4,7,12,16].slice(0,5-md),2);show('end')}
 
 /* ---------- 3D drawing ---------- */
 const cv=$('c'),cam={a:0,set:0,h:0,ap:0,off:0,sc:0};let rd3,scene,eye,sun,sky,water,wm,tex={},mat={},land=null,boat,pad,shade,flk,pf,air,W=1,H=1,now=0,tier=0,rows=0;
@@ -512,19 +525,19 @@ function keys(){const t=(kd.r||0)-(kd.l||0),go=t||kd.u||kd.n;if(P.kr&&!(t&&!kd.u
 addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='s')bk=1;if(k==='w')fwd=1;if((k==='Escape'||k==='p')&&(state==='run'||state==='hold'))return state==='hold'?resume():hold();if(state!=='run')return;if(AR[k]){e.preventDefault();kd[AR[k]]=1;return}const s=K[k];if(s&&!e.repeat){if(fwd){dip(s);P.set=P.reach=1;P.a=.5;P.ta=1.3}else auto(s,bk?-1:1)}if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!P.on)dip(B.side)}if(k==='e')scout()});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(AR[k])kd[AR[k]]=0;if(k==='w')fwd=0;if(K[k]&&P.reach)lift();if(k==='s')bk=0;if(k===' '&&!P.auto)lift()});
 addEventListener('blur',()=>{for(const k in kd)kd[k]=0;bk=fwd=0});
-const show=k=>{for(const i of['home','learn','hold','end'])$(i).hidden=i!==k;$('hud').hidden=!!k;$('ask').hidden=true;$('scout').hidden=false};
+const show=k=>{if(k==='hold')$('here').append($('sets'));if(k==='set')$('sok').before($('sets'));for(const i of['home','learn','set','hold','end'])$(i).hidden=i!==k;$('hud').hidden=!!k;$('ask').hidden=true;$('scout').hidden=false};
 let was='run';const hold=()=>{if(state!=='run'&&state!=='swim')return;was=state;state='hold';pt=null;lift();$('fps').textContent=G.ft>1?'River '+R.no+', running at '+Math.round(G.fr/G.ft)+' frames a second.':'River '+R.no+'.';$('pm3').hidden=mode==='test';listMis('pm3');show('hold')},resume=()=>{state=was;show()};
 const go=(m,n)=>{mode=m;store.set('river',n);start(n);state='run';acc=0;$('pop').className='';show();document.activeElement?.blur();say(m==='test'?'River '+n+'. Paddle down. The river stops when there is something to name.':'River '+n+'. Pull your thumb down and hold it, then slide it left or right to steer.',3.2);if(snd)ping([],1)};
 const other=()=>{let n;do n=1+floor(Math.random()*999);while(n===no());return n},no=()=>clamp(parseInt(store.get('river'))||R?.no||1,1,999);
-const home=()=>{const r=no();mode='play';start(r);const k=R.feats[0];B=newBoat(R.cx(k.y0-9),k.y0-9);cam.a=B.t;state='home';listMis('hm3');const b=+store.get('best-'+r);$('load').textContent='River '+r+(b?'. Your best is '+nf(b)+'.':'. Three missions:');show('home')};
+const home=()=>{const r=no();mode='play';start(r);const k=R.feats[0];B=newBoat(R.cx(k.y0-9),k.y0-9);cam.a=B.t;state='home';listMis('hm3');const b=+store.get(bestK(r));$('load').textContent='River '+r+(b?'. Your best is '+nf(b)+'.':'. Three missions:');show('home')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')hold()});
-const seg=(id,get,set)=>{const b=[...$(id).children],d=()=>b.forEach((x,i)=>x.setAttribute('aria-pressed',i===get()));b.forEach((x,i)=>x.onclick=()=>{set(i);store.set(id,i);d();world(.016)});d()};
+const seg=(id,get,set,f)=>{const b=[...$(id).children],d=()=>b.forEach((x,i)=>x.setAttribute('aria-pressed',i===get()));b.forEach((x,i)=>x.onclick=()=>{set(i);store.set(id,i);d();world(.016);f?.()});d()};
 $('st').innerHTML=[['Forward','Pull your thumb down, or tap. Swap sides to go straight. Keep to one side and each stroke turns you further away from it.'],['Stern rudder','Pull down and keep your thumb there. Now slide it left or right, and the bow follows your thumb. This is the easiest way to steer. It needs some speed.'],['J-stroke','Pull down, then flick outwards. Cancels the swing and keeps you straight.'],['Sweep','Pull down in a wide arc. Turns you well away from that side and keeps your speed.'],['Reverse sweep','Push up in a wide arc. Turns you hard towards that side and slows you.'],['Bow draw','Slide straight up and hold. The bow hooks towards that side. Needs speed.'],['Draw','Drag in towards the boat to slide sideways.'],['Back','Flick straight up and let go. Slows you and turns you towards that side.'],['Brace','Hold still to steady the boat.'],['Scout','Stand up for three seconds to see further. In an eddy, it looks back downstream.'],['On a keyboard','The arrow keys go where they point. A and D paddle on one side, with W for a bow draw or S for a back stroke. Space braces and E scouts.']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-$('how').onclick=()=>show('learn');$('back').onclick=()=>show('home');$('scout').onclick=scout;$('pause').onclick=hold;$('res').onclick=resume;
+$('sbt').onclick=()=>show('set');$('sok').onclick=()=>show('home');$('how').onclick=()=>show('learn');$('back').onclick=()=>show('home');$('scout').onclick=scout;$('pause').onclick=hold;$('res').onclick=resume;
 $('hm').onclick=$('quit').onclick=home;$('again').onclick=$('re').onclick=()=>go(mode,R.no);$('nxt').onclick=()=>go(mode,other());$('play').onclick=()=>go('play',no());$('test').onclick=()=>go('test',no());
 $('rand').onclick=()=>{store.set('river',other());home()};
 $('copy').onclick=()=>{if(G.url&&navigator.share)return void navigator.share({text:G.text,url:G.url}).catch(()=>{});const ok=()=>$('copy').textContent='Copied',bad=()=>$('copy').textContent='Copy refused';try{navigator.clipboard.writeText(G.text+(G.url?' '+G.url:'')).then(ok,bad)}catch{bad()}};
-if(T)try{init();seg('hgt',()=>hgt,i=>hgt=i);seg('trn',()=>trn,i=>trn=i);seg('snd',()=>snd,i=>snd=i);seg('tap',()=>tapm,i=>tapm=i);{const q=parseInt(new URLSearchParams(location.search).get('river'));if(q>0&&q<1000){store.set('river',q);history.replaceState(null,'',location.pathname+location.hash)}}store.get('river')||store.set('river',1);start(no());home();$('play').disabled=$('test').disabled=false;requestAnimationFrame(frame);
-  if(location.hash==='#dev')window.hb={get info(){return{...rd3.info.render}},get R(){return R},get B(){return B},get G(){return G},get P(){return P},get state(){return state},set state(v){state=v},tick,step,dip,lift,auto,thumb,release,kd,start,go,flow,height,cam,scout,F,set hgt(v){hgt=v},set trn(v){trn=v},tier:()=>tier}}
+if(T)try{init();seg('hgt',()=>hgt,i=>hgt=i);seg('trn',()=>trn,i=>trn=i);seg('snd',()=>snd,i=>snd=i);seg('tap',()=>tapm,i=>tapm=i);{const u=new URLSearchParams(location.search),q=parseInt(u.get('river')),pick=(k,a)=>{const i=a.findIndex(x=>x.n.toLowerCase()===u.get(k));return i<0?1:i};if(q>0&&q<1000){store.set('river',q);lv=pick('water',LV);ln=pick('length',LN);store.set('lv',lv);store.set('ln',ln);history.replaceState(null,'',location.pathname+location.hash)}}store.get('river')||store.set('river',1);seg('lv',()=>lv,i=>lv=i,home);seg('ln',()=>ln,i=>ln=i,home);start(no());home();$('play').disabled=$('test').disabled=false;requestAnimationFrame(frame);
+  if(location.hash==='#dev')window.hb={get info(){return{...rd3.info.render}},get R(){return R},get B(){return B},get G(){return G},get P(){return P},get state(){return state},set state(v){state=v},tick,step,dip,lift,auto,thumb,release,kd,start,go,flow,height,cam,scout,F,set lv(v){lv=v},set ln(v){ln=v},medals,set hgt(v){hgt=v},set trn(v){trn=v},tier:()=>tier}}
 catch(e){console.error(e);$('load').textContent='This phone could not start the 3D view.'}
 </script></body></html>
