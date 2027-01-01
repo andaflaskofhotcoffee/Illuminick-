@@ -163,7 +163,10 @@ function step(dt){G.t+=dt;const y0=B.y;
   flow(B.x+f[0]*1.9,B.y+f[1]*1.9);const wb=[F.x,F.y],eb=F.e,ekb=F.rock;flow(B.x-f[0]*1.9,B.y-f[1]*1.9);const ws=[F.x,F.y];
   const wx=(wc[0]*2+wb[0]+ws[0])/4,wy=(wc[1]*2+wb[1]+ws[1])/4,rx=wx-B.vx,ry=wy-B.vy;
   const al=rx*f[0]+ry*f[1],ac=rx*n[0]+ry*n[1],heavy=1/(1+B.fill*.9);
-  let ax=(f[0]*al*(.38+e*.5)+n[0]*ac*2.1)*(.5+heavy/2),ay=(f[1]*al*(.38+e*.5)+n[1]*ac*2.1)*(.5+heavy/2);
+  // once an eddy is caught it stops fighting you: forward strokes carry you out across the line instead of round in circles
+  const caught=e>.05&&G.ed.has(ek),out=caught?-sign(ek.x-R.cx(ek.y)):0,er=caught?turn((B.t-Math.atan(R.sl(B.y)))*out):0,ed=!caught||(er>.9&&er<1.9)?0:turn(1.35-er),hold=e*(caught?.12:.5);
+  G.out=caught&&e>.3?2.5:max(0,(G.out||0)-dt);
+  let ax=(f[0]*al*(.38+hold)+n[0]*ac*2.1)*(.5+heavy/2),ay=(f[1]*al*(.38+hold)+n[1]*ac*2.1)*(.5+heavy/2);
   let aw=2*(((wb[0]-ws[0])*n[0]+(wb[1]-ws[1])*n[1])/3.8-B.w)-B.w*1.5*(1-e)*(P.plant?0:1),brace=0,lean=0;
   if(P.on){if(P.wait>0)P.wait-=dt;else{
     if(P.auto>0){P.auto-=dt;P.ta=mix(-1*P.dir,.8*P.dir,clamp(P.auto/.42,0,1))}
@@ -178,7 +181,7 @@ function step(dt){G.t+=dt;const y0=B.y;
     }else{if(mv<.4)P.hold+=dt;else P.hold=0;if(P.hold>.12){brace=1;if(P.hold>.3&&!stern)tag('Brace')}
     const k=mix(.14,.78,min(1,mv/1.4))*heavy;
     const bx=B.vx+B.w*(P.a*n[0]-P.b*f[0])+f[0]*P.va+n[0]*P.vb,by=B.vy+B.w*(P.a*n[1]-P.b*f[1])+f[1]*P.va+n[1]*P.vb;
-    const fx=k*(wx-bx),fy=k*(wy-by),yk=P.rs?2.5:P.sw?3.6:[.62,1.9,2.8][min(2,P.rep)];ax+=fx*(P.rs?.55:1);ay+=fy*(P.rs?.55:1);if(stern)aw+=P.rud*(P.fin?.55:1)*(2+1.6*clamp(-al,0,2.2))*heavy-B.w*2.6;aw+=(stern?.25:yk)*.66*(P.a*(fx*n[0]+fy*n[1])-P.b*(fx*f[0]+fy*f[1]));
+    const fx=k*(wx-bx),fy=k*(wy-by),yk=P.rs?2.5:P.sw?3.6:caught?(ed&&-B.side===sign(ed)*out?1.9:.3):[.62,1.9,2.8][min(2,P.rep)],go=caught&&!P.rs&&P.va<-.5?1.35:1;if(go>1){aw+=clamp(ed,-1,1)*out*3.2;if(B.touch){ax+=out*1.6;ay+=.6}}ax+=fx*(P.rs?.55:go);ay+=fy*(P.rs?.55:go);if(stern)aw+=P.rud*(P.fin?.55:1)*(2+1.6*clamp(-al,0,2.2))*heavy-B.w*2.6;aw+=(stern?.25:yk)*.66*(P.a*(fx*n[0]+fy*n[1])-P.b*(fx*f[0]+fy*f[1]));
     if(mv>1.5&&Math.random()<dt*30)puff(B.x+f[0]*P.a+n[0]*P.b,B.y+f[1]*P.a+n[1]*P.b,.07)}
     if(P.auto<0)lift();else if(P.fin&&((P.fin-=dt)<=0||(abs(P.ta-P.a)+abs(P.tb-P.b)<.06&&abs(P.rud)<.2)))lift()}}
   B.vx+=ax*dt;B.vy+=ay*dt;B.w+=aw*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.t+=B.w*dt;
@@ -187,7 +190,7 @@ function step(dt){G.t+=dt;const y0=B.y;
     if(c){c/=5;rough=1;tip+=c*(.15+1.25*across);fill+=c*(.07+.38*across);B.w+=(hash(floor(G.t*9))-.5)*c*1.6*dt*4;why=across>.45?'Side-on in the stopper. Hit it straight, with speed, or go round it.':'The stopper filled the boat. Go round the end of it.'}}
   // a stopper lets go in the end
   G.held=rough?(G.held||0)+dt:max(0,(G.held||0)-dt*2);if(G.held>2.5&&msgT<=0)say('The stopper is holding you. Paddle to the end of it.',2);if(G.held>5)B.vy+=3*dt;
-  const shear=hypot(wb[0]-ws[0],wb[1]-ws[1]);if(shear>1.4&&across>.3){const into=lean&&lean===sign(B.w);tip+=(shear-1.4)*.34*across*(into?.12:lean?1.4:1);if(!into)why||='The eddy line tipped you. Lean into the turn with a bow draw as you cross it.'}
+  const shear=hypot(wb[0]-ws[0],wb[1]-ws[1]);if(shear>1.4&&across>.3){const into=lean&&lean===sign(B.w);tip+=(shear-1.4)*.34*across*(G.out>0?.4:1)*(into?.12:lean?1.4:1);if(!into)why||='The eddy line tipped you. Lean into the turn with a bow draw as you cross it.'}
   B.touch=0;
   for(const q of HULL){const px=B.x+f[0]*q,py=B.y+f[1]*q,rad=abs(q)>2?.22:.42;
     for(const k of bk.rocks){const dx=px-k.x,dy=py-k.y,d=hypot(dx,dy),m=k.r*(k.sub?.8:.94)+rad;if(k.sub){const c=G.ch.find(c=>c.c.rk===k);if(c){c.near=min(c.near,d-m);if(d<m)c.hit=1}}if(d<m&&d>0)bump(dx/d,dy/d,m-d,q,f,n,k.sub?.45:1,k.sub?'You hit the hidden rock. The white V points at it.':'')}
@@ -201,7 +204,7 @@ function step(dt){G.t+=dt;const y0=B.y;
   // judge the eddy entry: angle, speed and how high the bow crossed
   if(eb>.3&&e<.3&&ekb&&G.en?.k!==ekb&&!G.ed.has(ekb)){const fl=hypot(wc[0],wc[1])||1;G.en={k:ekb,ang:Math.acos(clamp((f[0]*wc[0]+f[1]*wc[1])/fl,-1,1))*57.3,spd:-al,h:(B.y+f[1]*1.9-ekb.y)/ekb.el,dr:0}}
   const en=G.en;if(en){if(P.plant)en.dr=1;if(B.y>en.k.y+en.k.el+1.5){if(!G.ed.has(en.k)&&(en.dr||en.ang>30))say(en.h>.5?'Too low. Cross the line just below the rock.':en.ang<32?'Too shallow. Point further across the current.':en.spd<.5?'Too slow. Two strong strokes before the line.':!en.dr?'Nearly. Slide your thumb up and hold as the bow goes in.':'So close. Follow the draw with a forward stroke.',3);G.en=null}}
-  if(e>.35&&hypot(B.vx,B.vy)<1.8){G.edT+=dt;if(B.fill>0)B.fill=max(0,B.fill-.2*dt);if(G.edT>.45&&!G.ed.has(ek)){G.ed.add(ek);G.cp={x:clamp(ek.x,R.cx(ek.y)-R.hw(ek.y)+1.5,R.cx(ek.y)+R.hw(ek.y)-1.5),y:ek.y+ek.r+3.2};say('Eddy caught.'+(B.fill>.05?' Wait here to bail out.':' To leave, stroke out across the line and draw on the downstream side.'),3.6);buzz(40)}}else G.edT=0;
+  if(e>.35&&hypot(B.vx,B.vy)<1.8){G.edT+=dt;if(B.fill>0)B.fill=max(0,B.fill-.2*dt);if(G.edT>.45&&!G.ed.has(ek)){G.ed.add(ek);G.cp={x:clamp(ek.x,R.cx(ek.y)-R.hw(ek.y)+1.5,R.cx(ek.y)+R.hw(ek.y)-1.5),y:ek.y+ek.r+3.2};say('Eddy caught.'+(B.fill>.05?' Wait here to bail out.':' To leave, just paddle forward. The canoe swings out across the line.'),3.6);buzz(40)}}else G.edT=0;
   if(mode!=='test')marks(y0,f);
   if(B.y>R.end)return finish();
   if(mode==='test'){const k=R.feats[G.asked];if(k){const d=k.y0-B.y,ok=cos(B.t-Math.atan(R.sl(B.y)))>.8&&abs(B.w)<.5;if((d<15&&ok)||d<7)ask(k)}}}
