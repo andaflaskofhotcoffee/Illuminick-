@@ -7,18 +7,28 @@ folder="${SITE_FOLDER:-public_html}"
 missing=; for n in NETNERD_SSH_KEY NETNERD_HOST NETNERD_USER NETNERD_PORT; do [ -n "${!n:-}" ] || missing="$missing $n"; done
 if [ -n "$missing" ]; then echo "::notice::Nothing copied. These secrets are not set yet:$missing"; exit 0; fi
 clean(){ printf '%s' "$1" | tr -d '[:space:]'; }
-host=$(clean "$NETNERD_HOST"); user=$(clean "$NETNERD_USER"); port=$(clean "$NETNERD_PORT")
+host=$(clean "$NETNERD_HOST"); host=${host#*://}; host=${host%%/*}; host=${host#*@}; user=$(clean "$NETNERD_USER"); port=$(clean "$NETNERD_PORT")
 
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; umask 077
 printf '%s\n' "$NETNERD_SSH_KEY" | tr -d '\r' > "$tmp/key"
 printf '#!/bin/sh\nprintf "%%s\\n" "$NETNERD_SSH_PASSPHRASE"\n' > "$tmp/ask"; chmod 700 "$tmp/ask"
 export SSH_ASKPASS="$tmp/ask" SSH_ASKPASS_REQUIRE=force NETNERD_SSH_PASSPHRASE="${NETNERD_SSH_PASSPHRASE:-}"
 
+# When the server does not answer, say which part failed. Prints no names or numbers.
+knock(){ local r=0; timeout 10 bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$1" "$2" 2>"$tmp/why" || r=$?
+  if [ $r = 0 ]; then echo open; elif [ $r = 124 ]; then echo "no reply"; elif grep -qi refused "$tmp/why"; then echo refused; else echo unreachable; fi; }
+explain(){ local ip site
+  [[ "$port" =~ ^[0-9]+$ ]] || { echo "::error::NETNERD_PORT is not a number."; return; }
+  ip=$(getent ahostsv4 "$host" | awk 'NR==1{print $1}') || true
+  [ -n "$ip" ] || { echo "::error::NETNERD_HOST is not a server name that exists."; return; }
+  site=$(getent ahostsv4 illuminick.co.uk | awk 'NR==1{print $1}') || true
+  echo "::error::No SSH answer from the server. Saved port: $(knock "$host" "$port"). Port 22: $(knock "$host" 22). Web port 443: $(knock "$host" 443). Same address as illuminick.co.uk: $([ "$ip" = "$site" ] && echo yes || echo no)."; }
+
 # The server's own key. Once saved in the repo, a different server is refused.
 if [ -s .github/netnerd_known_hosts ]; then cp .github/netnerd_known_hosts "$tmp/known"
 else
   ssh-keyscan -T 20 -p "$port" "$host" 2>/dev/null | awk '!/^#/ && NF==3 {print "netnerd", $2, $3}' > "$tmp/known" || true
-  [ -s "$tmp/known" ] || { echo "::error::No answer from the server. Check NETNERD_HOST and NETNERD_PORT, and that netnerd allows SSH from GitHub."; exit 1; }
+  [ -s "$tmp/known" ] || { explain; exit 1; }
   echo "::warning::The server's key is not saved in the repo yet. Save these lines as .github/netnerd_known_hosts:"; cat "$tmp/known"
 fi
 run(){ ssh -p "$port" -i "$tmp/key" -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o NumberOfPasswordPrompts=1 -o HostKeyAlias=netnerd -o UserKnownHostsFile="$tmp/known" -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "$user@$host" "$@"; }
