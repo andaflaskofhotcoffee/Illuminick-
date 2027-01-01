@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # © 2027 Nicholas Kennard. All rights reserved. This tool is the exclusive intellectual property of Nicholas Kennard. Unauthorised use, reproduction, or distribution of this tool, in whole or in part, is strictly prohibited without the express written consent of Nicholas Kennard.
-# Copies the site to netnerd over SSH. Adds and replaces files. Never deletes any.
+# Copies the site to netnerd over SFTP. Adds and replaces files. Never deletes any.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 folder="${SITE_FOLDER:-public_html}"
@@ -34,14 +34,24 @@ else
   [ -s "$tmp/known" ] || { explain; exit 1; }
   echo "::warning::The server's key is not saved in the repo yet. Save these lines as .github/netnerd_known_hosts:"; cat "$tmp/known"
 fi
-run(){ ssh -p "$port" -i "$tmp/key" -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o NumberOfPasswordPrompts=1 -o HostKeyAlias=netnerd -o UserKnownHostsFile="$tmp/known" -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "$user@$host" "$@"; }
+# netnerd gives this account no shell, so everything goes over SFTP. Commands come from a file; "-" in front means a failure is fine.
+files(){ sftp -q -o BatchMode=no -P "$port" -i "$tmp/key" -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o NumberOfPasswordPrompts=1 -o HostKeyAlias=netnerd -o UserKnownHostsFile="$tmp/known" -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -b "$1" "$user@$host" >"$tmp/out" 2>&1 || { grep -v '^\*\* \|^sftp>' "$tmp/out" || true; return 1; }; }
 
-run true </dev/null || { echo "::error::Could not sign in. Check NETNERD_USER, the key and its password, and that the key is authorised in cPanel."; exit 1; }
-q=$(printf '%q' "$folder")
+echo pwd > "$tmp/hello"
+files "$tmp/hello" || { echo "::error::Could not sign in for file transfer. Check NETNERD_USER, the key and its password, that the key is authorised in cPanel, and that netnerd allows SFTP."; exit 1; }
 # only copy into a folder that already holds this site
-run "grep -q IllumiNick $q/index.html" </dev/null || { echo "::error::The folder '$folder' does not hold the IllumiNick site. Nothing copied."; exit 1; }
-# everything except dotfiles and the README
-shopt -s nullglob; items=(); for f in *; do [ "$f" = README.md ] || items+=("$f"); done
-tar --owner=0 --group=0 --mode='u=rwX,go=rX' -czf "$tmp/site.tgz" -- "${items[@]}"
-run "tar -xzf - --no-same-owner --no-overwrite-dir -C $q" < "$tmp/site.tgz"
-echo "Copied: ${items[*]}"
+echo "get \"$folder/index.html\" \"$tmp/before.html\"" > "$tmp/look"
+files "$tmp/look" && grep -q IllumiNick "$tmp/before.html" || { echo "::error::The folder '$folder' does not hold the IllumiNick site. Nothing copied."; exit 1; }
+
+# everything except dotfiles and the README, with the home page last
+mapfile -t all < <(find . -type f -not -path './.*' -not -path './README.md' -not -path './index.html' | sed 's|^\./||' | sort); all+=(index.html)
+find . -mindepth 1 -type d -not -path './.*' | sed 's|^\./||' | sort | while read -r d; do echo "-mkdir \"$folder/$d\""; echo "-chmod 755 \"$folder/$d\""; done > "$tmp/put"
+chmod -R u=rwX,go=rX "${all[@]}"
+for f in "${all[@]}"; do echo "put -p \"$f\" \"$folder/$f\""; done >> "$tmp/put"
+files "$tmp/put" || { echo "::error::The copy stopped part way. Run it again."; exit 1; }
+
+# read every file back and compare, so "copied" is only said when it is true
+n=0; for f in "${all[@]}"; do n=$((n+1)); echo "get \"$folder/$f\" \"$tmp/back$n\""; done > "$tmp/check"
+files "$tmp/check" || { echo "::error::Could not read the files back to check them."; exit 1; }
+n=0; for f in "${all[@]}"; do n=$((n+1)); cmp -s "$f" "$tmp/back$n" || { echo "::error::$f did not arrive whole."; exit 1; }; done
+echo "Copied and checked $n files."
