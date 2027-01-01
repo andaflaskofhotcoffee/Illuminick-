@@ -11,8 +11,11 @@ host=$(clean "$NETNERD_HOST"); host=${host#*://}; host=${host%%/*}; host=${host#
 
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; umask 077
 printf '%s\n' "$NETNERD_SSH_KEY" | tr -d '\r' > "$tmp/key"
+python3 .github/tidy_key.py "$tmp/key"
 printf '#!/bin/sh\nprintf "%%s\\n" "$NETNERD_SSH_PASSPHRASE"\n' > "$tmp/ask"; chmod 700 "$tmp/ask"
 export SSH_ASKPASS="$tmp/ask" SSH_ASKPASS_REQUIRE=force NETNERD_SSH_PASSPHRASE="${NETNERD_SSH_PASSPHRASE:-}"
+
+ssh-keygen -y -P "${NETNERD_SSH_PASSPHRASE:-}" -f "$tmp/key" >/dev/null 2>"$tmp/why" || { if grep -q "incorrect passphrase" "$tmp/why" || grep -q ENCRYPTED "$tmp/key"; then echo "::error::NETNERD_SSH_PASSPHRASE does not open the key."; else echo "::error::NETNERD_SSH_KEY cannot be read as a key. Copy it again from cPanel."; fi; exit 1; }
 
 # When the server does not answer, say which part failed. Prints no names or numbers.
 knock(){ local r=0; timeout 10 bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$1" "$2" 2>"$tmp/why" || r=$?
