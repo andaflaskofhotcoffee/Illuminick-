@@ -24,4 +24,4 @@ jobs:
           NETNERD_SSH_PASSPHRASE: ${{ secrets.NETNERD_SSH_PASSPHRASE }}
           NETNERD_HOST: ${{ secrets.NETNERD_HOST }}
           NETNERD_USER: ${{ secrets.NETNERD_USER }}
-          NETNERD_PORT: ${{ secrets.NETNERD_PORT }}
+          NETNERD_PORT: "22" # the saved port secret did not answer, 22 does
