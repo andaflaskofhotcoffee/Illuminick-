@@ -32,6 +32,7 @@ button:focus-visible{outline:3px solid var(--ash);outline-offset:2px}
 #gauge i{display:block;height:14px;border-radius:3px 3px 12px 12px;background:var(--chip);border:2px solid var(--ink);overflow:hidden}#gauge b{display:block;height:100%;width:0;background:#63b4cf}
 #say{margin:12px auto 0;max-width:400px;text-align:center;background:#0f1b21e0;border-radius:12px;padding:10px 14px;font-weight:600;opacity:0;transition:opacity .2s}#say.on{opacity:1}#say.bad{background:#8d1c22ee}
 #tag{position:absolute;left:0;right:0;bottom:104px;text-align:center;font:400 30px/1 "Caveat Brush",cursive;text-shadow:0 2px 0 #0f1b21,0 0 12px #000a;opacity:0;transition:opacity .2s}#tag.on{opacity:1}
+#sl,#sr{position:absolute;top:0;bottom:0;width:34%;opacity:0;transition:opacity .25s}#sl{left:0;background:linear-gradient(90deg,#ffd27d66,#ffd27d00)}#sr{right:0;background:linear-gradient(270deg,#ffd27d66,#ffd27d00)}#sl.on,#sr.on{opacity:1;transition:none}#top{position:relative}
 #score{margin-left:auto;text-align:right;font:400 34px/1 "Caveat Brush",cursive;white-space:nowrap}#mul{display:inline-block;margin-left:8px;font:700 17px/1 Barlow,sans-serif;background:var(--chip);border-radius:8px;padding:6px 8px;vertical-align:5px}#mul.hot{background:var(--ash);color:#17181a;text-shadow:none}
 #task{margin:12px auto 0;width:fit-content;max-width:400px;text-align:center;text-wrap:balance;background:var(--ash);color:#17181a;border-radius:12px;padding:9px 14px;font-weight:700;line-height:1.25}#task+#say{margin-top:8px}
 #pop{position:absolute;left:0;right:0;top:31%;text-align:center;font:400 30px/1.05 "Caveat Brush",cursive;text-shadow:0 2px 0 #0f1b21,0 0 14px #000c;opacity:0}#pop b{display:block;font-size:56px;font-weight:400;color:#ffd27d}#pop.on{animation:pop 1.5s ease-out}#pop.bad b{color:#ff9c8c;font-size:38px}
@@ -57,12 +58,12 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 @media(max-height:480px){#scout{left:auto;right:14px;bottom:auto;top:66px;transform:none;min-height:48px}#tag{bottom:24px}#ask{left:auto;right:0;width:min(46vw,360px);padding:14px;border-radius:18px 0 0 0}#home{background:#0d191fc0}}
 </style></head><body>
 <canvas id="c" aria-label="River seen from behind your canoe"></canvas>
-<div id="hud" hidden><div id="top"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="currentColor"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg></button><div id="gauge"><span id="gl">Water in the boat</span><i><b id="fill"></b></i></div><div id="score"><span id="pts">0</span><span id="mul">×1</span></div></div><div id="task" hidden></div><div id="say" role="status"></div><div id="pop" role="status"></div><div id="tag"></div><button id="scout">Stand up and scout</button></div>
+<div id="hud" hidden><div id="sl"></div><div id="sr"></div><div id="top"><button id="pause" aria-label="Pause"><svg width="18" height="18" fill="currentColor"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg></button><div id="gauge"><span id="gl">Water in the boat</span><i><b id="fill"></b></i></div><div id="score"><span id="pts">0</span><span id="mul">×1</span></div></div><div id="task" hidden></div><div id="say" role="status"></div><div id="pop" role="status"></div><div id="tag"></div><button id="scout">Stand up and scout</button></div>
 <section id="home" class="ov"><div><h1>Howling Bear 3D</h1><p>Read the water, take on its challenges and chain them together for a bigger score.</p></div>
 <div class="col"><p id="load" role="status">Filling the river…</p><ul class="mis" id="hm3"></ul><button class="go" id="play" disabled>Paddle for points</button><button id="test" disabled>Name the water</button><p style="margin:0;font-size:15px">Name the water is a quiz on a shorter river. It asks what each feature is before you reach it.</p><div class="row"><button id="rand">New river</button><button id="how">How to paddle</button></div></div></section>
 <section id="learn" class="ov solid" hidden><h2>Paddle strokes</h2><dl id="st"></dl><h2>Scoring</h2><dl><dt>Challenges</dt><dd>The amber sign says what to try next and what it pays. Hidden rocks get no sign, so watch for the white V. Passing one close pays most.</dd><dt>Chain</dt><dd>Each challenge you do raises the multiplier, up to ×5. A hard knock or a swim puts it back to ×1. Missing a challenge doesn't.</dd><dt>Ducks</dt><dd>10 points each, times your chain.</dd><dt>Missions</dt><dd>Three for each river, 200 points each, added at the end.</dd></dl><h2>Getting into an eddy</h2><dl><dt>Speed</dt><dd>Two strong strokes, so you punch through the line.</dd><dt>Angle</dt><dd>Point across the current, 45 to 90 degrees to the line.</dd><dt>High</dt><dd>Cross just below the rock.</dd><dt>Hook</dt><dd>As the bow goes in, slide the thumb on the rock's side up and hold it.</dd></dl><button class="go" id="back" style="flex:none">Got it</button></section>
 <section id="ask" hidden><h2 id="q">What's coming up next?</h2><div id="opts"></div></section>
-<section id="hold" class="ov" hidden><div class="col"><h2>Paused</h2><button class="go" id="res">Carry on</button><span>Camera height</span><div class="seg" id="hgt"><button>Low</button><button>Middle</button><button>High</button></div><span>In a turn, the camera</span><div class="seg" id="trn"><button>Follows the boat</button><button>Looks downstream</button></div><span>Sound</span><div class="seg" id="snd"><button>Off</button><button>On</button></div><ul class="mis" id="pm3"></ul><button id="again">Start this river again</button><button id="quit">Back to the bank</button><p id="fps"></p></div></section>
+<section id="hold" class="ov" hidden><div class="col"><h2>Paused</h2><button class="go" id="res">Carry on</button><span>Camera height</span><div class="seg" id="hgt"><button>Low</button><button>Middle</button><button>High</button></div><span>In a turn, the camera</span><div class="seg" id="trn"><button>Follows the boat</button><button>Looks downstream</button></div><span>A quick tap</span><div class="seg" id="tap"><button>Paddles that side</button><button>Turns that way</button></div><span>Sound</span><div class="seg" id="snd"><button>Off</button><button>On</button></div><ul class="mis" id="pm3"></ul><button id="again">Start this river again</button><button id="quit">Back to the bank</button><p id="fps"></p></div></section>
 <section id="end" class="ov" hidden><h2 id="rank"></h2><div id="big"></div><p id="note"></p><ul class="mis" id="em3"></ul><table id="sum"></table><div class="col"><button class="go" id="nxt">New river</button><div class="row"><button id="re">Same river</button><button id="copy">Copy results</button></div><button id="hm">Back to the bank</button></div></section>
 <script type="module">
 /* © 2027 Nicholas Kennard. All rights reserved. This tool is the exclusive intellectual property of Nicholas Kennard. Unauthorised use, reproduction, or distribution of this tool, in whole or in part, is strictly prohibited without the express written consent of Nicholas Kennard. */
@@ -142,16 +143,20 @@ function look(x,y){const cx=R.cx(y),u=abs(x-cx)/R.hw(y),b=near(y);flow(x,y);cons
 let B,G,state='home',mode='play',msgT=0;
 const HULL=[-2.15,-1.1,0,1.1,2.15];
 const newBoat=(x,y)=>({x,y,vx:0,vy:1,t:Math.atan(R.sl(y)),w:0,fill:0,tip:0,roll:0,side:1,h:height(x,y),pi:0,ro:0,rough:0});
-const P={on:0,a:0,b:.75,ta:0,tb:.75,wait:0,auto:0,va:0,vb:0,dir:1,hold:0,set:0,reach:0,plant:0,still:0,dn:0,hand:1,name:''};
+const P={on:0,a:0,b:.75,ta:0,tb:.75,wait:0,auto:0,va:0,vb:0,dir:1,hold:0,set:0,reach:0,plant:0,still:0,dn:0,hand:1,name:'',sw:0,rs:0,rud:0,rx:0,rt:0,fin:0,kr:0,rep:0,at:-9};
 let hgt=clamp(+(store.get('hgt')??1)||0,0,2),trn=clamp(+(store.get('trn')??0)||0,0,1);
 function start(no,y=5){const full=mode!=='test';if(R?.key!==no+(full?'':'q')){R=makeRiver(no,full);if(T)build()}B=newBoat(R.cx(y),y);G={t:0,ed:new Set(),edT:0,cp:{x:B.x,y},swim:0,swims:0,hits:0,hitT:-9,shake:0,why:'',en:null,calls:[],asked:0,scouts:0,fr:0,ft:0,sc:0,mult:1,top:1,duck:0,high:0,shave:0,punch:0,got:R.ducks.map(()=>0),ch:R.chal.map(c=>({c,done:0,hit:0,near:9,in:0,fx:0}))};if(T&&scene)props();lift();scT=0;cam.a=B.t;cam.set=0}
-function dip(side,auto,dir=1){P.wait=side!==B.side?.2:.04;B.side=side;P.on=1;P.auto=auto?.46:0;P.dir=dir;P.hold=P.set=P.reach=P.plant=P.still=P.dn=0;P.name='';if(auto&&dir>0)P.hand=side;P.a=P.ta=auto?.8*dir:.15;P.b=P.tb=side*.78;P.va=P.vb=0}
-function lift(){P.on=0;P.auto=0;P.plant=0;P.reach=0}
+function dip(side,auto,dir=1){P.rep=side===B.side&&dir>0&&G.t-P.at<1.5?P.rep+1:0;P.at=G.t;P.wait=side!==B.side?.08:.03;P.sw=P.rs=P.rud=P.rx=P.rt=P.fin=P.kr=0;B.side=side;P.on=1;P.auto=auto?.46:0;P.dir=dir;P.hold=P.set=P.reach=P.plant=P.still=P.dn=0;P.name='';if(auto&&dir>0)P.hand=side;P.a=P.ta=auto?.8*dir:.15;P.b=P.tb=side*.78;P.va=P.vb=0}
+// a lifted thumb lets the blade finish its stroke, so a quick swipe counts in full
+function release(quick){if(!P.on||P.auto)return;if(P.reach||!P.set)return lift();if(quick&&!P.rs&&P.ta<.35)P.ta=min(P.ta,-1);if(quick&&P.rs)P.ta=max(P.ta,1.05);if(abs(P.ta-P.a)+abs(P.tb-P.b)>.12||abs(P.rud)>.2)P.fin=.55;else lift()}
+function lift(){P.fin=P.kr=P.rud=0;P.on=0;P.auto=0;P.plant=0;P.reach=0}
 let tagT=0;const tag=t=>{if(P.name!==t){P.name=t;$('tag').textContent=t;tagT=1.1}};
 function thumb(dx,dy){if(!P.on||P.auto)return;const g=.024;
-  if(!P.set){P.set=1;if(abs(dy)>abs(dx)*.8){if(dy>0){P.hand=B.side;const wide=dx*B.side>dy*.35;P.a=P.ta=wide?1.2:.95;if(wide){P.b=P.tb=B.side*.95;tag('Sweep')}}else{P.reach=1;P.a=P.ta=.45}}else{const inw=sign(dx)!==B.side;if(inw)tag('Draw');P.a=P.ta=.1;P.b=P.tb=B.side*(inw?1.6:.6)}}
+  if(!P.set){P.set=1;if(abs(dy)>abs(dx)*.6){if(dy>0){P.hand=B.side;const wide=dx*B.side>dy*.35;P.a=P.ta=wide?1.2:.95;if(wide){P.sw=1;P.b=P.tb=B.side*1.05;tag('Sweep')}}else if(dx*B.side>-dy*.5){P.rs=1;P.hand=B.side;P.a=P.ta=-1.1;P.b=P.tb=B.side*1.05;tag('Reverse sweep')}else{P.reach=1;P.a=P.ta=.45}}else{const inw=sign(dx)!==B.side;if(inw)tag('Draw');P.a=P.ta=.1;P.b=P.tb=B.side*(inw?1.6:.6)}}
   if(P.reach){P.still=0;P.dn=dy>0?P.dn+dy:0;if(P.dn>12){P.reach=P.plant=0;P.hand=B.side;P.a=P.ta=1.2}else{P.ta=clamp(P.ta-min(0,dy)*g,.4,1.35);P.tb=B.side*clamp((P.tb+dx*g)*B.side,.7,1.25);return}}
-  P.ta=clamp(P.ta-dy*g,-1.35,1.25);P.tb=B.side*clamp((P.tb+dx*g)*B.side,.5,1.8)}
+  // blade at the stern with the thumb still down: it is a rudder, and the thumb points the bow
+  if(!P.rs&&P.ta<-.45){if(P.ta-dy*g<-.45){P.ta=clamp(P.ta-dy*g,-1.15,1.25);P.rx=clamp(P.rx+dx,-80,80);return}P.rx=0}
+  P.ta=clamp(P.ta-dy*g,-1.15,1.25);if(P.sw||P.rs)dx*=.35;P.tb=B.side*clamp((P.tb+dx*g)*B.side,.5,1.8)}
 function step(dt){G.t+=dt;const y0=B.y;
   const f=[sin(B.t),cos(B.t)],n=[cos(B.t),-sin(B.t)];
   flow(B.x,B.y);const wc=[F.x,F.y],e=F.e,ek=F.rock;
@@ -159,24 +164,29 @@ function step(dt){G.t+=dt;const y0=B.y;
   const wx=(wc[0]*2+wb[0]+ws[0])/4,wy=(wc[1]*2+wb[1]+ws[1])/4,rx=wx-B.vx,ry=wy-B.vy;
   const al=rx*f[0]+ry*f[1],ac=rx*n[0]+ry*n[1],heavy=1/(1+B.fill*.9);
   let ax=(f[0]*al*(.38+e*.5)+n[0]*ac*2.1)*(.5+heavy/2),ay=(f[1]*al*(.38+e*.5)+n[1]*ac*2.1)*(.5+heavy/2);
-  let aw=2*(((wb[0]-ws[0])*n[0]+(wb[1]-ws[1])*n[1])/3.8-B.w),brace=0,lean=0;
+  let aw=2*(((wb[0]-ws[0])*n[0]+(wb[1]-ws[1])*n[1])/3.8-B.w)-B.w*1.5*(1-e)*(P.plant?0:1),brace=0,lean=0;
   if(P.on){if(P.wait>0)P.wait-=dt;else{
     if(P.auto>0){P.auto-=dt;P.ta=mix(-1*P.dir,.8*P.dir,clamp(P.auto/.42,0,1))}
+    const stern=!P.auto&&!P.rs&&!P.reach&&P.a<-.6&&P.ta<-.4;
+    if(stern){if(!P.kr){const x=P.rx;P.rud+=((abs(x)<8?0:(x-8*sign(x))/52)-P.rud)*min(1,dt*14);P.rud=clamp(P.rud,-1,1)}P.rt+=dt;P.tb=B.side*clamp(.68+P.rud*B.side*.3,.4,1);
+      if(P.rt>.4)tag('Stern rudder');else if(P.rud*B.side>.35)tag('J-stroke')}
     const da=clamp(P.ta-P.a,-4.4*dt,4.4*dt),db=clamp(P.tb-P.b,-4.4*dt,4.4*dt);P.a+=da;P.b+=db;P.va=da/dt;P.vb=db/dt;
-    const mv=hypot(P.va,P.vb);if(P.a<-.65&&P.vb*B.side>1&&!P.reach&&!P.auto)tag('J-stroke');
+    const mv=hypot(P.va,P.vb);
     if(P.reach){P.still+=dt;if(!P.plant&&(P.still>.09||P.a>1.25)&&P.a>.6){P.plant=1;tag(P.hand===B.side?'Bow draw':'Cross-bow draw')}
-      if(P.plant){lean=B.side;flow(B.x+f[0]*P.a+n[0]*P.b,B.y+f[1]*P.a+n[1]*P.b);const go=clamp((B.vx-F.x)*f[0]+(B.vy-F.y)*f[1],0,4),L=B.side*1.15*go*heavy;
+      if(P.plant){lean=B.side;flow(B.x+f[0]*P.a+n[0]*P.b,B.y+f[1]*P.a+n[1]*P.b);const go=clamp((B.vx-F.x)*f[0]+(B.vy-F.y)*f[1],0,4),L=B.side*1.45*go*heavy;
         ax+=n[0]*L*.55-f[0]*go*.1;ay+=n[1]*L*.55-f[1]*go*.1;aw+=.66*P.a*L;if(go>.8&&Math.random()<dt*go*9)puff(B.x+f[0]*P.a+n[0]*P.b*1.2,B.y+f[1]*P.a+n[1]*P.b*1.2,.07)}
-    }else{if(mv<.4)P.hold+=dt;else P.hold=0;if(P.hold>.12){brace=1;if(P.hold>.3)tag('Brace')}
+    }else{if(mv<.4)P.hold+=dt;else P.hold=0;if(P.hold>.12){brace=1;if(P.hold>.3&&!stern)tag('Brace')}
     const k=mix(.14,.78,min(1,mv/1.4))*heavy;
     const bx=B.vx+B.w*(P.a*n[0]-P.b*f[0])+f[0]*P.va+n[0]*P.vb,by=B.vy+B.w*(P.a*n[1]-P.b*f[1])+f[1]*P.va+n[1]*P.vb;
-    const fx=k*(wx-bx),fy=k*(wy-by);ax+=fx;ay+=fy;aw+=.66*(P.a*(fx*n[0]+fy*n[1])-P.b*(fx*f[0]+fy*f[1]));
+    const fx=k*(wx-bx),fy=k*(wy-by),yk=P.rs?2.5:P.sw?3.6:[.62,1.9,2.8][min(2,P.rep)];ax+=fx*(P.rs?.55:1);ay+=fy*(P.rs?.55:1);if(stern)aw+=P.rud*(P.fin?.55:1)*(2+1.6*clamp(-al,0,2.2))*heavy-B.w*2.6;aw+=(stern?.25:yk)*.66*(P.a*(fx*n[0]+fy*n[1])-P.b*(fx*f[0]+fy*f[1]));
     if(mv>1.5&&Math.random()<dt*30)puff(B.x+f[0]*P.a+n[0]*P.b,B.y+f[1]*P.a+n[1]*P.b,.07)}
-    if(P.auto<0)lift()}}
+    if(P.auto<0)lift();else if(P.fin&&((P.fin-=dt)<=0||(abs(P.ta-P.a)+abs(P.tb-P.b)<.06&&abs(P.rud)<.2)))lift()}}
   B.vx+=ax*dt;B.vy+=ay*dt;B.w+=aw*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.t+=B.w*dt;
   const across=abs(f[0]-R.sl(B.y)*f[1])/hypot(1,R.sl(B.y)),bk=near(B.y);let tip=0,fill=0,rough=0,why='';
   for(const h of bk.holes){let c=0;for(const q of HULL){const px=B.x+f[0]*q,py=B.y+f[1]*q-h.y;if(abs(px-h.x)<h.w&&py>-.3&&py<2.6)c++}
     if(c){c/=5;rough=1;tip+=c*(.15+1.25*across);fill+=c*(.07+.38*across);B.w+=(hash(floor(G.t*9))-.5)*c*1.6*dt*4;why=across>.45?'Side-on in the stopper. Hit it straight, with speed, or go round it.':'The stopper filled the boat. Go round the end of it.'}}
+  // a stopper lets go in the end
+  G.held=rough?(G.held||0)+dt:max(0,(G.held||0)-dt*2);if(G.held>2.5&&msgT<=0)say('The stopper is holding you. Paddle to the end of it.',2);if(G.held>5)B.vy+=3*dt;
   const shear=hypot(wb[0]-ws[0],wb[1]-ws[1]);if(shear>1.4&&across>.3){const into=lean&&lean===sign(B.w);tip+=(shear-1.4)*.34*across*(into?.12:lean?1.4:1);if(!into)why||='The eddy line tipped you. Lean into the turn with a bow draw as you cross it.'}
   B.touch=0;
   for(const q of HULL){const px=B.x+f[0]*q,py=B.y+f[1]*q,rad=abs(q)>2?.22:.42;
@@ -471,7 +481,7 @@ let avg=16,frames=0,last=0,acc=0,hudT=0;
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000||0,dt=min(.05,raw);last=t;if(state==='hold'||document.hidden)return;tick(dt);
   if(state==='run'&&raw<.5){G.fr++;G.ft+=raw}if(raw<.5)avg+=(raw*1000-avg)*.03;if(++frames>70&&avg>25&&tier<3){tier++;frames=0;avg=16;fit()}}
 function tick(dt,draw=1){
-  if(state==='run'){acc+=dt;while(acc>=1/120&&state==='run'){step(1/120);acc-=1/120}}
+  if(state==='run'){keys();acc+=dt;while(acc>=1/120&&state==='run'){step(1/120);acc-=1/120}}
   else if(state==='swim'){G.swim-=dt;flow(B.x,B.y);B.x+=F.x*.5*dt;B.y+=F.y*.5*dt;if(G.swim<=0)respawn()}
   if(draw)world(dt);
   if(msgT>0&&(msgT-=dt)<=0)$('say').className='';if(tagT>0)tagT-=dt;$('tag').className=tagT>0?'on':'';
@@ -480,28 +490,38 @@ function tick(dt,draw=1){
 /* ---------- Controls: one thumb at a time, as in the 2D game ---------- */
 let pt=null;
 // when the camera looks downstream and the boat faces you, left and right swap so the stroke lands under your thumb
-const flip=()=>trn===1&&cos(B.t-cam.a)<-.2?-1:1;
-cv.addEventListener('pointerdown',e=>{if(state!=='run'||pt)return;const fl=flip(),s=(e.clientX<innerWidth/2?-1:1)*fl;pt={id:e.pointerId,fl,x:e.clientX,y:e.clientY,y0:e.clientY,t:performance.now(),s,mv:0};dip(s);try{cv.setPointerCapture(e.pointerId)}catch{}});
-cv.addEventListener('pointermove',e=>{if(!pt||e.pointerId!==pt.id)return;const dx=e.clientX-pt.x,dy=e.clientY-pt.y;if(!pt.mv&&hypot(dx,dy)<6)return;pt.mv=1;pt.x=e.clientX;pt.y=e.clientY;thumb(dx*pt.fl,dy)});
-const up=e=>{if(!pt||e.pointerId!==pt.id)return;const q=pt;pt=null;if(state!=='run')return lift();const quick=performance.now()-q.t;if(!q.mv&&quick<230&&e.type==='pointerup')auto(q.s,1);else if(q.mv&&P.reach&&q.y<q.y0&&quick<300)auto(q.s,-1);else lift()};
+const flip=()=>cos(B.t-cam.a)<-.2?-1:1;
+const sideAt=x=>{va.copy(boat.position).project(eye);const c=clamp((va.x+1)/2,.38,.62)*innerWidth;return x<c?-1:1};
+const glow=s=>{$('sl').className=s<0?'on':'';$('sr').className=s>0?'on':''};
+cv.addEventListener('pointerdown',e=>{if(state!=='run'||e.button>0)return;if(pt)pt=null;const fl=flip(),sc=sideAt(e.clientX),s=sc*fl;pt={id:e.pointerId,fl,sc,x:e.clientX,y:e.clientY,y0:e.clientY,t:performance.now(),s,mv:0};dip(s);glow(sc);try{cv.setPointerCapture(e.pointerId)}catch{}});
+cv.addEventListener('pointermove',e=>{if(!pt||e.pointerId!==pt.id)return;const dx=e.clientX-pt.x,dy=e.clientY-pt.y;if(!pt.mv&&hypot(dx,dy)<11)return;pt.mv=1;pt.x=e.clientX;pt.y=e.clientY;thumb(dx*pt.fl,dy)});
+const up=e=>{if(!pt||e.pointerId!==pt.id)return;const q=pt;pt=null;glow(0);if(state!=='run')return lift();const quick=performance.now()-q.t;if(!q.mv&&quick<230&&e.type==='pointerup')auto(tapm?-q.s:q.s,1);else if(q.mv&&P.reach&&q.y<q.y0&&quick<300)auto(q.s,-1);else release(quick<260)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function auto(s,d){dip(s,1,d);if(d<0)tag('Back')}
-const K={ArrowLeft:-1,a:-1,ArrowRight:1,d:1};let bk=0,fwd=0;
-addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='s')bk=1;if(e.key==='ArrowUp'||e.key==='w')fwd=1;if((e.key==='Escape'||e.key==='p')&&(state==='run'||state==='hold'))return state==='hold'?resume():hold();if(state!=='run')return;const s=K[e.key];if(s){e.preventDefault();if(fwd){if(!e.repeat){dip(s);P.set=P.reach=1;P.a=.5;P.ta=1.3}}else if(!P.auto)auto(s,bk?-1:1)}if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!P.on)dip(B.side)}if(e.key==='e')scout()});
-addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')fwd=0;if(K[e.key]&&P.reach)lift();if(e.key==='ArrowDown'||e.key==='s')bk=0;if(e.key===' '&&!P.auto)lift()});
+function auto(s,d,wide){dip(s,1,d);if(d<0)tag('Back');if(wide){P.sw=1;P.b=P.tb=s*1.05;tag('Sweep')}}
+let tapm=clamp(+(store.get('tap')??0)||0,0,1);
+/* Keyboard: the arrows say where to go and pick a stroke that does it. A and D are single strokes on that side. */
+const K={a:-1,d:1},kd={};let bk=0,fwd=0;const AR={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'n'};
+function keys(){const t=(kd.r||0)-(kd.l||0),go=t||kd.u||kd.n;if(P.kr&&!(t&&!kd.u&&!kd.n))lift();if(!go||pt)return;
+  flow(B.x,B.y);const v=(B.vx-F.x)*sin(B.t)+(B.vy-F.y)*cos(B.t);
+  if(P.kr){P.rud+=(t-P.rud)*.2;if(v<.3)lift();return}
+  if(t&&!kd.u&&!kd.n&&v>.7){if(P.on&&P.auto)return;dip(t);P.set=P.kr=1;P.wait=0;P.rep=0;P.a=P.ta=-.9;return}
+  if(P.on)return;if(kd.n)auto(t||-B.side,-1);else if(t)auto(-t,1,1);else auto(-B.side,1)}
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='s')bk=1;if(k==='w')fwd=1;if((k==='Escape'||k==='p')&&(state==='run'||state==='hold'))return state==='hold'?resume():hold();if(state!=='run')return;if(AR[k]){e.preventDefault();kd[AR[k]]=1;return}const s=K[k];if(s&&!e.repeat){if(fwd){dip(s);P.set=P.reach=1;P.a=.5;P.ta=1.3}else auto(s,bk?-1:1)}if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!P.on)dip(B.side)}if(k==='e')scout()});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(AR[k])kd[AR[k]]=0;if(k==='w')fwd=0;if(K[k]&&P.reach)lift();if(k==='s')bk=0;if(k===' '&&!P.auto)lift()});
+addEventListener('blur',()=>{for(const k in kd)kd[k]=0;bk=fwd=0});
 const show=k=>{for(const i of['home','learn','hold','end'])$(i).hidden=i!==k;$('hud').hidden=!!k;$('ask').hidden=true;$('scout').hidden=false};
 let was='run';const hold=()=>{if(state!=='run'&&state!=='swim')return;was=state;state='hold';pt=null;lift();$('fps').textContent=G.ft>1?'River '+R.no+', running at '+Math.round(G.fr/G.ft)+' frames a second.':'River '+R.no+'.';$('pm3').hidden=mode==='test';listMis('pm3');show('hold')},resume=()=>{state=was;show()};
-const go=(m,n)=>{mode=m;store.set('river',n);start(n);state='run';acc=0;$('pop').className='';show();document.activeElement?.blur();say(m==='test'?'River '+n+'. Paddle down. The river stops when there is something to name.':'River '+n+'. Tap a side for a quick stroke, or pull your thumb.',3.2);if(snd)ping([],1)};
+const go=(m,n)=>{mode=m;store.set('river',n);start(n);state='run';acc=0;$('pop').className='';show();document.activeElement?.blur();say(m==='test'?'River '+n+'. Paddle down. The river stops when there is something to name.':'River '+n+'. Pull your thumb down and hold it, then slide it left or right to steer.',3.2);if(snd)ping([],1)};
 const other=()=>{let n;do n=1+floor(Math.random()*999);while(n===no());return n},no=()=>clamp(parseInt(store.get('river'))||R?.no||1,1,999);
 const home=()=>{const r=no();mode='play';start(r);const k=R.feats[0];B=newBoat(R.cx(k.y0-9),k.y0-9);cam.a=B.t;state='home';listMis('hm3');const b=+store.get('best-'+r);$('load').textContent='River '+r+(b?'. Your best is '+nf(b)+'.':'. Three missions:');show('home')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')hold()});
 const seg=(id,get,set)=>{const b=[...$(id).children],d=()=>b.forEach((x,i)=>x.setAttribute('aria-pressed',i===get()));b.forEach((x,i)=>x.onclick=()=>{set(i);store.set(id,i);d();world(.016)});d()};
-$('st').innerHTML=[['Forward','Pull your thumb down. The bow swings away from that side. A quick tap does a simple one.'],['J-stroke','Pull down, then flick outwards. Keeps you nearly straight.'],['Sweep','Pull down in a wide arc to turn further.'],['Bow draw','Slide up and hold. The bow hooks towards that side. Needs speed.'],['Draw','Drag in towards the boat to slide sideways.'],['Back','Flick up and let go. Slows you and turns you towards that side.'],['Brace','Hold still to steady the boat.'],['Scout','Stand up for three seconds to see further. In an eddy, it looks back downstream.']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+$('st').innerHTML=[['Forward','Pull your thumb down, or tap. Swap sides to go straight. Keep to one side and each stroke turns you further away from it.'],['Stern rudder','Pull down and keep your thumb there. Now slide it left or right, and the bow follows your thumb. This is the easiest way to steer. It needs some speed.'],['J-stroke','Pull down, then flick outwards. Cancels the swing and keeps you straight.'],['Sweep','Pull down in a wide arc. Turns you well away from that side and keeps your speed.'],['Reverse sweep','Push up in a wide arc. Turns you hard towards that side and slows you.'],['Bow draw','Slide straight up and hold. The bow hooks towards that side. Needs speed.'],['Draw','Drag in towards the boat to slide sideways.'],['Back','Flick straight up and let go. Slows you and turns you towards that side.'],['Brace','Hold still to steady the boat.'],['Scout','Stand up for three seconds to see further. In an eddy, it looks back downstream.'],['On a keyboard','The arrow keys go where they point. A and D paddle on one side, with W for a bow draw or S for a back stroke. Space braces and E scouts.']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 $('how').onclick=()=>show('learn');$('back').onclick=()=>show('home');$('scout').onclick=scout;$('pause').onclick=hold;$('res').onclick=resume;
 $('hm').onclick=$('quit').onclick=home;$('again').onclick=$('re').onclick=()=>go(mode,R.no);$('nxt').onclick=()=>go(mode,other());$('play').onclick=()=>go('play',no());$('test').onclick=()=>go('test',no());
 $('rand').onclick=()=>{store.set('river',other());home()};
 $('copy').onclick=()=>{if(G.url&&navigator.share)return void navigator.share({text:G.text,url:G.url}).catch(()=>{});const ok=()=>$('copy').textContent='Copied',bad=()=>$('copy').textContent='Copy refused';try{navigator.clipboard.writeText(G.text+(G.url?' '+G.url:'')).then(ok,bad)}catch{bad()}};
-if(T)try{init();seg('hgt',()=>hgt,i=>hgt=i);seg('trn',()=>trn,i=>trn=i);seg('snd',()=>snd,i=>snd=i);{const q=parseInt(new URLSearchParams(location.search).get('river'));if(q>0&&q<1000){store.set('river',q);history.replaceState(null,'',location.pathname+location.hash)}}store.get('river')||store.set('river',1);start(no());home();$('play').disabled=$('test').disabled=false;requestAnimationFrame(frame);
-  if(location.hash==='#dev')window.hb={get info(){return{...rd3.info.render}},get R(){return R},get B(){return B},get G(){return G},get P(){return P},get state(){return state},set state(v){state=v},tick,step,dip,lift,auto,start,go,flow,height,cam,scout,F,set hgt(v){hgt=v},set trn(v){trn=v},tier:()=>tier}}
+if(T)try{init();seg('hgt',()=>hgt,i=>hgt=i);seg('trn',()=>trn,i=>trn=i);seg('snd',()=>snd,i=>snd=i);seg('tap',()=>tapm,i=>tapm=i);{const q=parseInt(new URLSearchParams(location.search).get('river'));if(q>0&&q<1000){store.set('river',q);history.replaceState(null,'',location.pathname+location.hash)}}store.get('river')||store.set('river',1);start(no());home();$('play').disabled=$('test').disabled=false;requestAnimationFrame(frame);
+  if(location.hash==='#dev')window.hb={get info(){return{...rd3.info.render}},get R(){return R},get B(){return B},get G(){return G},get P(){return P},get state(){return state},set state(v){state=v},tick,step,dip,lift,auto,thumb,release,kd,start,go,flow,height,cam,scout,F,set hgt(v){hgt=v},set trn(v){trn=v},tier:()=>tier}}
 catch(e){console.error(e);$('load').textContent='This phone could not start the 3D view.'}
 </script></body></html>
