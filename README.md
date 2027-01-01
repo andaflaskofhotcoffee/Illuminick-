@@ -19,7 +19,8 @@ Links use root paths (/games/, /howling-bear/, /howling-bear-3d/), so the site m
 Not in this repo yet
 Any other pages or tools from the old WordPress site (the Automation Tribunal, for example). Each would need a file at its current address, or a redirect, or it will disappear when the site is switched.
 
-Going live (depends on the hosting)
-1. Upload everything in this repo to the web root of illuminick.co.uk.
-2. Check /, /games/, /howling-bear/ and /howling-bear-3d/ on a phone.
-3. Keep the WordPress files and database until the new site has run cleanly for a while.
+Going live
+Every push to main is copied to netnerd over SSH by .github/workflows/deploy.yml, once the NETNERD_ secrets are set in the repo. It adds and replaces files and never deletes any, so the WordPress files stay. To remove a page from the live site, delete it in cPanel as well.
+To run it by hand: Actions, Copy site to netnerd, Run workflow. Without the secrets, upload everything except README.md to the web root instead.
+Afterwards, check /, /games/, /howling-bear/ and /howling-bear-3d/ on a phone.
+Keep the WordPress files and database until the new site has run cleanly for a while.

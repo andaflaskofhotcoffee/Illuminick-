@@ -1,0 +1,27 @@
+# © 2027 Nicholas Kennard. All rights reserved. This tool is the exclusive intellectual property of Nicholas Kennard. Unauthorised use, reproduction, or distribution of this tool, in whole or in part, is strictly prohibited without the express written consent of Nicholas Kennard.
+name: Copy site to netnerd
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: netnerd
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Copy changed site over SSH
+        run: .github/deploy.sh
+        env:
+          SITE_FOLDER: public_html
+          NETNERD_SSH_KEY: ${{ secrets.NETNERD_SSH_KEY }}
+          NETNERD_SSH_PASSPHRASE: ${{ secrets.NETNERD_SSH_PASSPHRASE }}
+          NETNERD_HOST: ${{ secrets.NETNERD_HOST }}
+          NETNERD_USER: ${{ secrets.NETNERD_USER }}
+          NETNERD_PORT: ${{ secrets.NETNERD_PORT }}
