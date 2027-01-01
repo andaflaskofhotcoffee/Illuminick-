@@ -1,19 +1,21 @@
-IllumiNick new look: files for WordPress (Blocksy)
+IllumiNick: new static site
+
+What this is
+A plain HTML and CSS site that replaces the WordPress front end. No theme, no plugins, no build step. DM Sans is bundled in assets/fonts, so pages make no requests to Google.
 
 Files
-- custom.css: global colours and buttons. Paste into Appearance > Customize > Additional CSS.
-- homepage.html: the homepage content. Paste into a Custom HTML block on the homepage.
+- index.html: homepage, with Howling Bear as the featured card
+- games/index.html: Howling Bear page
+- assets/style.css: all styling
+- assets/fonts: DM Sans 400 and 500 (woff2)
 
-Steps
-1. Appearance > Customize > General > Typography: set the Root font to DM Sans.
-2. Header > Menu > Typography: set DM Sans.
-3. General > Site Background: #0f1b22.
-4. Header > Menu colours: text #9db3ba, hover and active #f2b84b. Header row background #0f1b22.
-5. Additional CSS: paste custom.css, then Publish.
-6. Pages > Home > Edit. Add a Custom HTML block and paste homepage.html. Update.
-7. In the page settings, turn off the page title so the heading inside the block is the only one.
-8. Replace each # link in the block with a real address (the links carry a data-todo note saying what goes there).
+Links use root paths (/games/, /howling-bear/), so the site must sit at the top of the domain.
 
-Before you start
-- Take a backup, or try it on a staging copy. Customizer changes go live when you press Publish.
-- Custom HTML blocks that include a style tag need an Administrator login.
+Still to add before it goes live
+1. howling-bear/index.html: the game itself. The live game is at illuminick.co.uk/howling-bear/ today. Its source has to be copied here first, or the new site's Play button will lead to a missing page.
+2. Any old pages and tools that should survive (the Automation Tribunal, for example). Each needs a file at its current address, or a redirect.
+
+Going live (depends on the hosting)
+1. Upload everything in this repo to the web root of illuminick.co.uk.
+2. Check /, /games/ and /howling-bear/ on a phone.
+3. Keep the WordPress files and database until the new site has run cleanly for a while.
