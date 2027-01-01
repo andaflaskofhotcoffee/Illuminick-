@@ -38,7 +38,9 @@ fi
 files(){ sftp -q -o BatchMode=no -P "$port" -i "$tmp/key" -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o NumberOfPasswordPrompts=1 -o HostKeyAlias=netnerd -o UserKnownHostsFile="$tmp/known" -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -b "$1" "$user@$host" >"$tmp/out" 2>&1 || { grep -v '^\*\* \|^sftp>' "$tmp/out" || true; return 1; }; }
 
 echo pwd > "$tmp/hello"
-files "$tmp/hello" || { echo "::error::Could not sign in for file transfer. Check NETNERD_USER, the key and its password, that the key is authorised in cPanel, and that netnerd allows SFTP."; exit 1; }
+# netnerd sometimes drops a connection, so try a few times before giving up
+in=; for wait in 0 10 25; do sleep $wait; if files "$tmp/hello"; then in=1; break; fi; done
+[ -n "$in" ] || { echo "::error::Could not sign in for file transfer. Check NETNERD_USER, the key and its password, that the key is authorised in cPanel, and that netnerd allows SFTP."; exit 1; }
 # only copy into a folder that already holds this site
 echo "get \"$folder/index.html\" \"$tmp/before.html\"" > "$tmp/look"
 files "$tmp/look" && grep -q IllumiNick "$tmp/before.html" || { echo "::error::The folder '$folder' does not hold the IllumiNick site. Nothing copied."; exit 1; }
@@ -59,6 +61,8 @@ n=0; for f in "${all[@]}"; do n=$((n+1)); cmp -s "$f" "$tmp/back$n" || { echo ":
 echo "Copied and checked $n files."
 
 [ -n "${GITHUB_SHA:-}" ] || exit 0
-live=$(curl -fsS --max-time 20 "https://illuminick.co.uk/version.txt?v=$GITHUB_SHA" 2>"$tmp/why" | tr -d '[:space:]') || true
+for wait in 0 8 20; do sleep $wait
+  live=$(curl -fsS --max-time 20 "https://illuminick.co.uk/version.txt?v=$GITHUB_SHA-$wait" 2>"$tmp/why" | tr -d '[:space:]') || true
+  [ "$live" != "$GITHUB_SHA" ] || break; done
 if [ "$live" = "$GITHUB_SHA" ]; then echo "The live site is showing this version."
-else echo "::warning::The files arrived, but the live site did not confirm this version. $(head -c 200 "$tmp/why")"; fi
+else echo "::warning::The files arrived, but the live site did not confirm this version. It answered: $(printf %s "$live" | tr -cd "[:alnum:] .<>" | head -c 80) $(head -c 200 "$tmp/why")"; fi
