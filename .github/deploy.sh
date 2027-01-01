@@ -43,6 +43,8 @@ files "$tmp/hello" || { echo "::error::Could not sign in for file transfer. Chec
 echo "get \"$folder/index.html\" \"$tmp/before.html\"" > "$tmp/look"
 files "$tmp/look" && grep -q IllumiNick "$tmp/before.html" || { echo "::error::The folder '$folder' does not hold the IllumiNick site. Nothing copied."; exit 1; }
 
+echo "${GITHUB_SHA:-test}" > version.txt # lets the last step ask the live site which version it is showing
+
 # everything except dotfiles and the README, with the home page last
 mapfile -t all < <(find . -type f -not -path './.*' -not -path './README.md' -not -path './index.html' | sed 's|^\./||' | sort); all+=(index.html)
 find . -mindepth 1 -type d -not -path './.*' | sed 's|^\./||' | sort | while read -r d; do echo "-mkdir \"$folder/$d\""; echo "-chmod 755 \"$folder/$d\""; done > "$tmp/put"
@@ -55,3 +57,8 @@ n=0; for f in "${all[@]}"; do n=$((n+1)); echo "get \"$folder/$f\" \"$tmp/back$n
 files "$tmp/check" || { echo "::error::Could not read the files back to check them."; exit 1; }
 n=0; for f in "${all[@]}"; do n=$((n+1)); cmp -s "$f" "$tmp/back$n" || { echo "::error::$f did not arrive whole."; exit 1; }; done
 echo "Copied and checked $n files."
+
+[ -n "${GITHUB_SHA:-}" ] || exit 0
+live=$(curl -fsS --max-time 20 "https://illuminick.co.uk/version.txt?v=$GITHUB_SHA" 2>"$tmp/why" | tr -d '[:space:]') || true
+if [ "$live" = "$GITHUB_SHA" ]; then echo "The live site is showing this version."
+else echo "::warning::The files arrived, but the live site did not confirm this version. $(head -c 200 "$tmp/why")"; fi
