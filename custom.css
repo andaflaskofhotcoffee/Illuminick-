@@ -1,0 +1,7 @@
+/* © 2027 Nicholas Kennard. All rights reserved. This tool is the exclusive intellectual property of Nicholas Kennard. Unauthorised use, reproduction, or distribution of this tool, in whole or in part, is strictly prohibited without the express written consent of Nicholas Kennard. */
+body { background: #0f1b22; color: #e8f1f2; }
+.entry-content p { color: #9db3ba; line-height: 1.6; }
+h1, h2, h3 { color: #e8f1f2; font-weight: 500; }
+a { color: #f2b84b; }
+.wp-block-button__link { background: #f2b84b; color: #0f1b22; border-radius: 8px; font-weight: 500; }
+.wp-block-button.is-style-outline .wp-block-button__link { background: transparent; color: #e8f1f2; border: 0.5px solid #2c424c; }
